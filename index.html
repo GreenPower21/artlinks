@@ -130,7 +130,8 @@
     { name:"Atardecer",bg1:"#2b1016", bg2:"#4a1d24", accent:"#fb7185", text:"#fff1f2" },
     { name:"Día",      bg1:"#eef2f7", bg2:"#dde5ef", accent:"#2563eb", text:"#0f172a", mode:"light" },
     { name:"Crema",    bg1:"#faf6ef", bg2:"#efe6d6", accent:"#c2410c", text:"#1c1917", mode:"light" },
-    { name:"Menta",    bg1:"#eefdf8", bg2:"#d4efe9", accent:"#0d9488", text:"#0f172a", mode:"light" }
+    { name:"Menta",    bg1:"#eefdf8", bg2:"#d4efe9", accent:"#0d9488", text:"#0f172a", mode:"light" },
+    { name:"Navidad",  bg1:"#0b3d2e", bg2:"#7a121b", accent:"#e8c05a", text:"#fff7e6" }
   ];
   const DEFAULT_THEME = { bg1:"#082f49", bg2:"#0c4a6e", accent:"#22d3ee", text:"#ecfeff" };
 
@@ -156,6 +157,11 @@
   const $=id=>document.getElementById(id);
   const app=()=>$("app");
   const esc=s=>(s||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  // Solo permite esquemas seguros; bloquea javascript:, data:, etc. (anti-XSS). Sin esquema => https://
+  function safeUrl(v){ v=(v||"").toString().trim(); if(!v) return "#"; if(/^#/.test(v)) return v;
+    if(/^(https?:|mailto:|tel:)/i.test(v)) return v;
+    if(/^[a-z][a-z0-9+.\-]*:/i.test(v)) return "#";
+    return "https://"+v; }
   function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2800); }
   function go(h){ location.hash=h; }
   const CODE_RE=/^[a-z0-9_-]{3,40}$/;
@@ -574,13 +580,13 @@
     applyTheme(p.theme); document.title=p.display_name||p.code;
     const info=[];
     if(p.phone) info.push(`<span>📞 <a href="tel:${esc((p.phone||'').replace(/\s/g,''))}">${esc(p.phone)}</a></span>`);
-    if(p.location) info.push(p.location_url?`<span>📍 <a href="${esc(p.location_url)}" target="_blank" rel="noopener">${esc(p.location)}</a></span>`:`<span>📍 ${esc(p.location)}</span>`);
+    if(p.location) info.push(p.location_url?`<span>📍 <a href="${esc(safeUrl(p.location_url))}" target="_blank" rel="noopener">${esc(p.location)}</a></span>`:`<span>📍 ${esc(p.location)}</span>`);
     if(p.email_public) info.push(`<span>✉️ <a href="mailto:${esc(p.email_public)}">${esc(p.email_public)}</a></span>`);
-    const links=(p.links||[]).map(l=>`<a class="link" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="ico">${esc(l.icon)}</span> ${esc(l.label)}</a>`).join("");
-    const socials=(p.socials||[]).map(s=>{ const n=NET[s.type]; const icon=n?n.svg:esc(s.icon||"🔗"); return `<a href="${esc(socialUrl(s))}" target="_blank" rel="noopener" title="${esc(n?n.name:'')}" aria-label="${esc(n?n.name:'')}">${icon}</a>`; }).join("");
+    const links=(p.links||[]).map(l=>`<a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener"><span class="ico">${esc(l.icon)}</span> ${esc(l.label)}</a>`).join("");
+    const socials=(p.socials||[]).map(s=>{ const n=NET[s.type]; const icon=n?n.svg:esc(s.icon||"🔗"); return `<a href="${esc(safeUrl(socialUrl(s)))}" target="_blank" rel="noopener" title="${esc(n?n.name:'')}" aria-label="${esc(n?n.name:'')}">${icon}</a>`; }).join("");
     app().innerHTML=`
       <div class="pub">
-        ${p.avatar_url?`<img class="avatar" src="${esc(p.avatar_url)}" alt="Foto" onerror="this.style.display='none'">`:`<div class="avatar"></div>`}
+        ${p.avatar_url?`<img class="avatar" src="${esc(safeUrl(p.avatar_url))}" alt="Foto" onerror="this.style.display='none'">`:`<div class="avatar"></div>`}
         <h1>${esc(p.display_name||p.code)}</h1>
         ${p.company?`<div class="company">${esc(p.company)}</div>`:""}
         ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:""}
