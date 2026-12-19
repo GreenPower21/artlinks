@@ -1,0 +1,35 @@
+<!--
+  PLANTILLA DEL CORREO DE CONFIRMACIÓN (amable) para ARTLINKS.
+  Supabase solo deja editar este texto cuando conectas un SMTP propio.
+  Cuándo usarla:
+    Supabase > Authentication > Emails > (conecta SMTP) > Templates >
+    "Confirm sign up" > pega el ASUNTO y el CUERPO de abajo > Save.
+
+  ASUNTO sugerido:
+    ¡Bienvenido a ARTLINKS! Confirma tu registro 🎉
+-->
+
+<div style="font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #0f172a;">
+  <h1 style="font-size: 22px; margin: 0 0 8px;">¡Bienvenido a <span style="color:#38bdf8;">ARTLINKS</span>! 🎉</h1>
+  <p style="font-size: 15px; line-height: 1.6; color: #334155;">
+    ¡Gracias por registrarte! Ya casi está todo listo para crear tu página de enlaces.
+    Solo falta confirmar tu correo para continuar.
+  </p>
+  <p style="text-align: center; margin: 28px 0;">
+    <a href="{{ .ConfirmationURL }}"
+       style="display:inline-block; background:#38bdf8; color:#0b1220; text-decoration:none; font-weight:700; padding:14px 26px; border-radius:12px; font-size:15px;">
+      Confirmar mi registro
+    </a>
+  </p>
+  <p style="font-size: 13px; line-height: 1.6; color: #64748b;">
+    Si el botón no funciona, copia y pega este enlace en tu navegador:<br>
+    <a href="{{ .ConfirmationURL }}" style="color:#38bdf8; word-break: break-all;">{{ .ConfirmationURL }}</a>
+  </p>
+  <p style="font-size: 13px; color: #94a3b8; margin-top: 24px;">
+    Si no creaste esta cuenta, puedes ignorar este mensaje. ¡Gracias! 🙌
+  </p>
+  <hr style="border:none; border-top:1px solid #e2e8f0; margin: 24px 0;">
+  <p style="font-size: 12px; color: #94a3b8; text-align:center;">
+    ARTLINKS · Un diseño de Carlos Arturo Valdez C.
+  </p>
+</div>

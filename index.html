@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARTLINKS</title>
+  <meta name="description" content="Crea tu página de enlaces en un minuto." />
+  <style>
+    :root {
+      --bg-1: #0f172a; --bg-2: #1e293b;
+      --card: rgba(255,255,255,0.06); --card-hover: rgba(255,255,255,0.14);
+      --text: #f8fafc; --text-dim: #94a3b8; --accent: #38bdf8;
+      --ring: rgba(56,189,248,0.4); --radius: 16px; --max: 540px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text); background: linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh; -webkit-font-smoothing: antialiased; line-height: 1.5;
+    }
+    a { color: var(--accent); }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 28px 18px 60px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; max-width: var(--max); margin:0 auto; padding: 14px 18px; }
+    .brand { font-weight: 800; letter-spacing:-.02em; font-size: 1.05rem; color: var(--text); text-decoration:none; }
+    .brand span { color: var(--accent); }
+    .nav { display:flex; gap:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding: 11px 16px; border-radius: 12px; border:none; cursor:pointer; font-weight:600; font-size:.9rem; text-decoration:none; transition: transform .15s, background .2s, filter .2s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color:#0b1220; }
+    .btn-accent:hover { filter: brightness(1.08); }
+    .btn-ghost { background: rgba(255,255,255,.08); color: var(--text); border:1px solid rgba(255,255,255,.14); }
+    .btn-block { width:100%; }
+    .btn-del { background: rgba(239,68,68,.15); color:#fca5a5; border:1px solid rgba(239,68,68,.3); border-radius:8px; padding:8px 10px; cursor:pointer; }
+    .btn-mini { display:inline-flex; align-items:center; gap:6px; background: rgba(255,255,255,.08); color: var(--text); border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:.85rem; }
+    .btn-mini:hover { background: rgba(255,255,255,.14); }
+    .card { background: var(--card); border:1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 22px; }
+    h1 { font-size: 1.7rem; letter-spacing:-.02em; text-align:center; }
+    h2 { font-size: 1.25rem; margin-bottom: 6px; }
+    .muted { color: var(--text-dim); }
+    .center { text-align:center; }
+    .field { margin-bottom: 12px; }
+    .field label { display:block; font-size:.8rem; color: var(--text-dim); margin-bottom:5px; }
+    .field input, .field textarea { width:100%; padding: 11px 13px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: var(--text); font-size:.92rem; font-family:inherit; }
+    .field textarea { resize: vertical; min-height: 60px; }
+    .field .help { font-size:.74rem; color: var(--text-dim); margin-top:4px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    .row > * { flex:1; min-width: 160px; }
+    .group { border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:14px; margin:14px 0; }
+    .group h3 { font-size:.98rem; margin-bottom:4px; }
+    .group .sub { font-size:.76rem; color:var(--text-dim); margin-bottom:10px; }
+    .item { display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+    .item input { flex:1; padding:9px 11px; border-radius:9px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: var(--text); font-size:.85rem; }
+    .item .w-icon { max-width: 52px; text-align:center; flex:0 0 52px; }
+    .msg { padding:10px 12px; border-radius:10px; font-size:.85rem; margin: 10px 0; }
+    .msg-err { background: rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.3); color:#fca5a5; }
+    .msg-ok { background: rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.3); color:#86efac; }
+
+    /* Foto / subida */
+    .avatar-edit { display:flex; gap:16px; align-items:center; margin-bottom:10px; }
+    .avatar-sm { width:84px; height:84px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); background: rgba(255,255,255,.06); flex:0 0 84px; }
+    .avatar-ctrls { display:flex; flex-direction:column; gap:6px; }
+
+    /* Redes: iconos y añadido rápido */
+    .svgico { width:60%; height:60%; display:block; }
+    .svgico svg { width:100%; height:100%; fill: currentColor; }
+    .quickadd { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .chip { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--text); cursor:pointer; font-size:.84rem; }
+    .chip:hover { background:rgba(255,255,255,.13); }
+    .chip .ci { width:18px; height:18px; display:inline-flex; }
+    .chip .ci svg { width:100%; height:100%; fill:currentColor; }
+    .soc-ico { width:38px; height:38px; flex:0 0 38px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; background:rgba(255,255,255,.07); color:var(--text); }
+    .net-more { padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--text); font-size:.84rem; cursor:pointer; }
+
+    /* Página pública */
+    .pub { display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .avatar { width:112px; height:112px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 8px 30px rgba(0,0,0,.4); background: var(--card); }
+    .pub h1 { margin-top:16px; font-size:1.5rem; }
+    .company { color: var(--accent); font-weight:600; font-size:.95rem; }
+    .bio { color: var(--text-dim); text-align:center; max-width:92%; margin:6px 0; }
+    .info { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; color:var(--text-dim); font-size:.85rem; margin-bottom:12px; }
+    .info a { color: var(--text-dim); text-decoration:none; }
+    .info a:hover { color: var(--accent); }
+    .links { width:100%; display:flex; flex-direction:column; gap:14px; margin-top:8px; }
+    .link { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:16px 20px; background:var(--card); color:var(--text); text-decoration:none; border-radius:var(--radius); font-weight:600; border:1px solid rgba(255,255,255,.08); transition: transform .15s, background .2s, box-shadow .2s; }
+    .link:hover { background: var(--card-hover); transform: translateY(-2px); box-shadow:0 10px 25px rgba(0,0,0,.3); }
+    .link .ico { font-size:1.2rem; }
+    .socials { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:22px 0 4px; }
+    .socials a { width:46px; height:46px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--card); color:var(--text); text-decoration:none; border:1px solid rgba(255,255,255,.08); transition: transform .15s, background .2s, color .2s; }
+    .socials a:hover { background: var(--accent); color:#0b1220; transform: translateY(-2px); }
+    .socials a svg { width:22px; height:22px; fill: currentColor; }
+    footer { margin-top:28px; color:var(--text-dim); font-size:.75rem; text-align:center; }
+
+    .hero { text-align:center; padding: 22px 0 10px; }
+    .hero p { color: var(--text-dim); max-width: 440px; margin: 10px auto 22px; }
+    .loading { text-align:center; padding: 60px 0; color: var(--text-dim); }
+    .toast { position: fixed; bottom: 20px; left:50%; transform: translateX(-50%); background:#0b1220; border:1px solid var(--accent); color:var(--text); padding:12px 18px; border-radius:10px; font-size:.85rem; z-index:200; display:none; }
+    .toast.show { display:block; }
+  </style>
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap"><div id="app"><div class="loading">Cargando…</div></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+  const SITE = window.SITE_NAME || "MiLink";
+  const CREDIT = window.SITE_CREDIT || "";
+
+  // ===== Catálogo de redes con iconos SVG =====
+  const NET = {
+    whatsapp:  { name:"WhatsApp",  base:"https://wa.me/",          ph:"Tu número, ej: 521234567890", svg:'<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.359.101 11.945c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.652a11.882 11.882 0 005.71 1.447h.006c6.585 0 11.946-5.359 11.949-11.945A11.82 11.82 0 0020.52 3.449"/></svg>' },
+    instagram: { name:"Instagram", base:"https://instagram.com/",  ph:"Tu usuario o enlace", svg:'<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.012-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>' },
+    facebook:  { name:"Facebook",  base:"https://facebook.com/",   ph:"Tu página o enlace", svg:'<svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>' },
+    tiktok:    { name:"TikTok",    base:"https://tiktok.com/@",    ph:"Tu usuario o enlace", svg:'<svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>' },
+    youtube:   { name:"YouTube",   base:"https://youtube.com/@",   ph:"Tu canal o enlace", svg:'<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>' },
+    x:         { name:"X",         base:"https://x.com/",          ph:"Tu usuario o enlace", svg:'<svg viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932L18.901 1.153zm-1.29 19.5h2.039L6.486 3.24H4.298L17.61 20.653z"/></svg>' },
+    linkedin:  { name:"LinkedIn",  base:"https://linkedin.com/in/",ph:"Tu perfil o enlace", svg:'<svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>' },
+    telegram:  { name:"Telegram",  base:"https://t.me/",           ph:"Tu usuario o enlace", svg:'<svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>' },
+    website:   { name:"Sitio web", base:"https://",                ph:"https://tu-sitio.com", svg:'<svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2c1.67 0 3.19 2.36 3.79 5.5H8.21C8.81 4.36 10.33 2 12 2zM7.78 7.5H3.93A10.03 10.03 0 018.9 2.62 11.9 11.9 0 007.78 7.5zM2.05 12c0-1.05.16-2.06.46-3h3.03c-.09.97-.14 1.97-.14 3s.05 2.03.14 3H2.51c-.3-.94-.46-1.95-.46-3zm1.88 4.5h3.85c.27 1.82.66 3.47 1.12 4.88A10.03 10.03 0 013.93 16.5zM12 22c-1.67 0-3.19-2.36-3.79-5.5h7.58C15.19 19.64 13.67 22 12 22zm0-7.5H8.17c-.1-.95-.17-1.95-.17-2.5s.07-1.55.17-2.5h7.66c.1.95.17 1.95.17 2.5s-.07 1.55-.17 2.5H12zm3.1 7.38c.46-1.41.85-3.06 1.12-4.88h3.85a10.03 10.03 0 01-4.97 4.88zM18.07 15c.09-.97.14-1.97.14-3s-.05-2.03-.14-3h3.03c.3.94.46 1.95.46 3s-.16 2.06-.46 3h-3.03z"/></svg>' },
+    email:     { name:"Email",     base:"mailto:",                 ph:"tu@correo.com", svg:'<svg viewBox="0 0 24 24"><path d="M24 4.5v15c0 .85-.65 1.5-1.5 1.5H1.5C.65 21 0 20.35 0 19.5v-15C0 3.65.65 3 1.5 3h21c.85 0 1.5.65 1.5 1.5zM21.75 6l-9.75 6.5L2.25 6v1.5l9.75 6.5 9.75-6.5V6z"/></svg>' }
+  };
+  const QUICK = ["facebook","instagram","whatsapp"];
+  function svgOf(type){ return NET[type] ? NET[type].svg : '🔗'; }
+  function socialUrl(s){
+    const v = (s.url||"").trim();
+    if (!v) return "#";
+    if (/^(https?:|mailto:|tel:)/i.test(v)) return v;
+    const net = NET[s.type];
+    return net ? net.base + v.replace(/^@/,"") : v;
+  }
+
+  // ===== Supabase =====
+  let sb = null, configured = false;
+  try {
+    if (window.SUPA_URL && window.SUPA_ANON && !/TU-PROYECTO|TU_ANON/.test(window.SUPA_URL + window.SUPA_ANON)) {
+      sb = window.supabase.createClient(window.SUPA_URL, window.SUPA_ANON);
+      configured = true;
+    }
+  } catch (e) { console.error(e); }
+
+  const $ = id => document.getElementById(id);
+  const app = () => $("app");
+  const esc = s => (s||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2800); }
+  function go(h){ location.hash = h; }
+  let session = null;
+
+  function renderTop() {
+    const logged = !!session;
+    $("top").innerHTML = `
+      <div class="topbar">
+        <a class="brand" href="#/">${esc(SITE)}<span>.</span></a>
+        <div class="nav">
+          ${logged
+            ? `<a class="btn btn-ghost" href="#/edit">Mi página</a><button class="btn btn-ghost" onclick="logout()">Salir</button>`
+            : `<a class="btn btn-ghost" href="#/login">Entrar</a><a class="btn btn-accent" href="#/register">Crear cuenta</a>`}
+        </div>
+      </div>`;
+  }
+  async function logout(){ await sb.auth.signOut(); toast("Sesión cerrada"); go("/"); }
+  window.logout = logout;
+
+  async function router() {
+    if (!configured) return renderNotConfigured();
+    const h = (location.hash.slice(1) || "/");
+    renderTop();
+    if (h.startsWith("/u/")) return renderPublic(decodeURIComponent(h.slice(3)));
+    if (h === "/login")    return renderAuth("login");
+    if (h === "/register") return renderAuth("register");
+    if (h === "/edit")     return renderEditor();
+    return renderHome();
+  }
+
+  function renderNotConfigured() {
+    $("top").innerHTML = `<div class="topbar"><span class="brand">${esc(SITE)}<span>.</span></span></div>`;
+    app().innerHTML = `<div class="card"><h2>Falta conectar Supabase</h2><p class="muted">Abre <b>config.js</b> y pega la URL y la anon key de tu proyecto. Luego recarga.</p></div>`;
+  }
+
+  function renderHome() {
+    app().innerHTML = `
+      <div class="hero">
+        <h1>Todos tus enlaces,<br>en una sola página</h1>
+        <p>Crea tu cuenta gratis, añade tu información, tus redes y tus enlaces, y comparte un único link.</p>
+        ${session
+          ? `<a class="btn btn-accent" href="#/edit">Ir a mi página</a>`
+          : `<a class="btn btn-accent" href="#/register">Crear mi página gratis</a>
+             <p class="muted" style="margin-top:14px">¿Ya tienes cuenta? <a href="#/login">Entra aquí</a></p>`}
+      </div>
+      ${CREDIT ? `<footer style="margin-top:40px">${esc(CREDIT)}</footer>` : ""}`;
+  }
+
+  function renderAuth(mode) {
+    if (session) return go("/edit");
+    const isReg = mode === "register";
+    app().innerHTML = `
+      <div class="card" style="max-width:420px;margin:0 auto">
+        <h2 class="center">${isReg ? "Crear cuenta" : "Entrar"}</h2>
+        <div id="authMsg"></div>
+        ${isReg ? `<div class="field"><label>Nombre de usuario (será tu enlace)</label><input id="a-user" placeholder="miempresa" autocomplete="off" /><div class="help">Minúsculas, números, - y _.</div></div>` : ""}
+        <div class="field"><label>Correo</label><input id="a-email" type="email" autocomplete="email" /></div>
+        <div class="field"><label>Contraseña</label><input id="a-pass" type="password" autocomplete="${isReg?'new-password':'current-password'}" /></div>
+        <button class="btn btn-accent btn-block" id="a-go">${isReg ? "Crear cuenta" : "Entrar"}</button>
+        <p class="center muted" style="margin-top:14px">${isReg ? `¿Ya tienes cuenta? <a href="#/login">Entra</a>` : `¿No tienes cuenta? <a href="#/register">Crea una</a>`}</p>
+      </div>`;
+    $("a-go").onclick = isReg ? doRegister : doLogin;
+    app().querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if(e.key==="Enter") $("a-go").click(); }));
+  }
+  function authMsg(html, ok){ $("authMsg").innerHTML = `<div class="msg ${ok?'msg-ok':'msg-err'}">${html}</div>`; }
+  const USER_RE = /^[a-z0-9_-]{3,30}$/;
+
+  async function doRegister() {
+    const username = $("a-user").value.trim().toLowerCase();
+    const email = $("a-email").value.trim();
+    const pass = $("a-pass").value;
+    if (!USER_RE.test(username)) return authMsg("Usuario inválido: 3-30 caracteres, solo minúsculas, números, - o _.");
+    if (!email || pass.length < 6) return authMsg("Pon un correo válido y una contraseña de al menos 6 caracteres.");
+    const { data: taken } = await sb.from("profiles").select("username").eq("username", username).maybeSingle();
+    if (taken) return authMsg("Ese nombre de usuario ya está tomado. Prueba otro.");
+    $("a-go").disabled = true;
+    const { data, error } = await sb.auth.signUp({ email, password: pass });
+    $("a-go").disabled = false;
+    if (error) return authMsg(esc(error.message));
+    localStorage.setItem("pending_username", username);
+    if (data.session) { await ensureProfile(); toast("¡Cuenta creada!"); go("/edit"); }
+    else authMsg("Cuenta creada. Revisa tu correo y confirma tu cuenta; luego vuelve y pulsa <a href='#/login'>Entrar</a>.", true);
+  }
+  async function doLogin() {
+    const email = $("a-email").value.trim();
+    const pass = $("a-pass").value;
+    if (!email || !pass) return authMsg("Escribe tu correo y contraseña.");
+    $("a-go").disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+    $("a-go").disabled = false;
+    if (error) return authMsg(esc(error.message));
+    await ensureProfile(); go("/edit");
+  }
+  async function ensureProfile() {
+    if (!session) { const { data } = await sb.auth.getSession(); session = data.session; }
+    if (!session) return;
+    const uid = session.user.id;
+    const { data: prof } = await sb.from("profiles").select("id").eq("id", uid).maybeSingle();
+    if (prof) return;
+    let username = (localStorage.getItem("pending_username") || "").toLowerCase();
+    if (!USER_RE.test(username)) username = "user" + uid.slice(0,8);
+    let base = username, n = 1;
+    while (true) {
+      const { data: t } = await sb.from("profiles").select("username").eq("username", username).maybeSingle();
+      if (!t) break; username = base + "-" + (n++);
+    }
+    await sb.from("profiles").insert({ id: uid, username, display_name: "Mi nombre", email_public: session.user.email });
+    localStorage.removeItem("pending_username");
+  }
+
+  // ===== Editor =====
+  let editing = null;
+  async function renderEditor() {
+    if (!session) return go("/login");
+    await ensureProfile();
+    const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+    if (error) { app().innerHTML = `<div class="card"><p class="msg msg-err">No se pudo cargar tu perfil: ${esc(error.message)}</p></div>`; return; }
+    editing = data;
+    editing.links = editing.links || [];
+    editing.socials = (editing.socials || []).map(s => s.type ? s : { type: guessType(s), url: s.url || "" });
+    editing.theme = editing.theme || { bg1:"#0f172a", bg2:"#1e293b", accent:"#38bdf8" };
+
+    const pubUrl = `${location.origin}${location.pathname}#/u/${editing.username}`;
+    app().innerHTML = `
+      <div class="card">
+        <h2>Mi página</h2>
+        <p class="muted">Tu enlace público: <a href="#/u/${esc(editing.username)}" target="_blank">${esc(pubUrl)}</a>
+          <button class="btn-mini" onclick="copyLink('${esc(pubUrl)}')">Copiar</button></p>
+        <div id="edMsg"></div>
+
+        <div class="field">
+          <label>Foto de perfil</label>
+          <div class="avatar-edit">
+            <img id="e-avatar-prev" class="avatar-sm" src="${esc(editing.avatar_url||'')}" alt="" onerror="this.style.visibility='hidden'">
+            <div class="avatar-ctrls">
+              <input type="file" id="e-avatar-file" accept="image/*" style="display:none">
+              <button type="button" class="btn-mini" id="e-avatar-btn">📷 Subir imagen</button>
+              <span id="e-avatar-status" class="help">JPG, PNG, WebP o GIF · máximo 5 MB</span>
+            </div>
+          </div>
+          <input id="e-avatar" value="${esc(editing.avatar_url||'')}" placeholder="…o pega el enlace de una imagen">
+        </div>
+
+        <div class="field"><label>Nombre de usuario (tu enlace)</label><input id="e-username" value="${esc(editing.username)}" /></div>
+        <div class="field"><label>Nombre o título</label><input id="e-name" value="${esc(editing.display_name)}" /></div>
+        <div class="field"><label>Empresa (opcional)</label><input id="e-company" value="${esc(editing.company)}" /></div>
+        <div class="field"><label>Descripción / bio</label><textarea id="e-bio">${esc(editing.bio)}</textarea></div>
+        <div class="row">
+          <div class="field"><label>Teléfono</label><input id="e-phone" value="${esc(editing.phone)}" /></div>
+          <div class="field"><label>Correo visible</label><input id="e-email" value="${esc(editing.email_public)}" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Ubicación</label><input id="e-location" value="${esc(editing.location)}" /></div>
+          <div class="field"><label>Enlace del mapa (opcional)</label><input id="e-locurl" value="${esc(editing.location_url)}" /></div>
+        </div>
+        <div class="field"><label>Colores</label>
+          <div class="row">
+            <label class="help">Fondo 1 <input type="color" id="e-bg1" value="${esc(editing.theme.bg1||'#0f172a')}"></label>
+            <label class="help">Fondo 2 <input type="color" id="e-bg2" value="${esc(editing.theme.bg2||'#1e293b')}"></label>
+            <label class="help">Acento <input type="color" id="e-accent" value="${esc(editing.theme.accent||'#38bdf8')}"></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Redes sociales</h3>
+          <div class="sub">Pulsa una red para añadirla y pega tu enlace o usuario.</div>
+          <div class="quickadd" id="quickadd"></div>
+          <div id="socials-list"></div>
+        </div>
+
+        <div class="group">
+          <h3>Botones de enlaces</h3>
+          <div class="sub">Botones grandes: tu web, tu tienda, WhatsApp, lo que quieras.</div>
+          <div id="links-list"></div>
+          <button class="btn-mini" id="addLink">+ Añadir botón</button>
+        </div>
+
+        <div class="row" style="margin-top:16px">
+          <button class="btn btn-accent" id="saveBtn">Guardar cambios</button>
+          <a class="btn btn-ghost" href="#/u/${esc(editing.username)}" target="_blank">Ver mi página</a>
+        </div>
+        <p class="center" style="margin-top:18px"><a class="muted" href="#" onclick="confirmDelete(event)">Eliminar mi página</a></p>
+      </div>`;
+
+    renderQuickAdd();
+    renderSocials();
+    renderLinks();
+    $("addLink").onclick = () => { editing.links.push({icon:"🔗",label:"Nuevo enlace",url:"https://"}); renderLinks(); };
+    $("saveBtn").onclick = saveProfile;
+
+    // Foto
+    $("e-avatar-btn").onclick = () => $("e-avatar-file").click();
+    $("e-avatar-file").onchange = e => uploadAvatar(e.target.files[0]);
+    $("e-avatar").oninput = () => { const v=$("e-avatar").value.trim(); const p=$("e-avatar-prev"); p.src=v; p.style.visibility = v?'visible':'hidden'; };
+  }
+
+  function guessType(s){
+    const u = (s.url||"").toLowerCase();
+    for (const k in NET) if (k!=="website" && u.includes(k)) return k;
+    if (u.includes("wa.me")||u.includes("whatsapp")) return "whatsapp";
+    return "website";
+  }
+
+  function renderQuickAdd() {
+    const c = $("quickadd"); c.innerHTML = "";
+    QUICK.forEach(type => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.innerHTML = `<span class="ci">${NET[type].svg}</span> ${NET[type].name}`;
+      b.onclick = () => { editing.socials.push({ type, url:"" }); renderSocials(); };
+      c.appendChild(b);
+    });
+    const sel = document.createElement("select");
+    sel.className = "net-more";
+    sel.innerHTML = `<option value="">+ Otra red…</option>` + Object.keys(NET).filter(k=>!QUICK.includes(k)).map(k=>`<option value="${k}">${NET[k].name}</option>`).join("");
+    sel.onchange = () => { if (sel.value){ editing.socials.push({ type: sel.value, url:"" }); sel.value=""; renderSocials(); } };
+    c.appendChild(sel);
+  }
+
+  function renderSocials() {
+    const c = $("socials-list"); c.innerHTML = "";
+    editing.socials.forEach((s, idx) => {
+      const row = document.createElement("div"); row.className = "item";
+      const ico = document.createElement("span"); ico.className = "soc-ico";
+      ico.innerHTML = `<span class="svgico">${svgOf(s.type)}</span>`;
+      const inp = document.createElement("input");
+      inp.value = s.url || ""; inp.placeholder = (NET[s.type] && NET[s.type].ph) || "Enlace";
+      inp.oninput = () => s.url = inp.value;
+      const del = document.createElement("button"); del.className="btn-del"; del.textContent="✕";
+      del.onclick = () => { editing.socials.splice(idx,1); renderSocials(); };
+      row.appendChild(ico); row.appendChild(inp); row.appendChild(del);
+      c.appendChild(row);
+    });
+  }
+
+  function renderLinks() {
+    const c = $("links-list"); c.innerHTML = "";
+    editing.links.forEach((item, idx) => {
+      const row = document.createElement("div"); row.className = "item";
+      [["icon","Icono","w-icon"],["label","Texto",""],["url","URL",""]].forEach(([k,ph,cls]) => {
+        const inp = document.createElement("input");
+        inp.value = item[k] || ""; inp.placeholder = ph; if (cls) inp.className = cls;
+        inp.oninput = () => item[k] = inp.value;
+        row.appendChild(inp);
+      });
+      const del = document.createElement("button"); del.className="btn-del"; del.textContent="✕";
+      del.onclick = () => { editing.links.splice(idx,1); renderLinks(); };
+      row.appendChild(del); c.appendChild(row);
+    });
+  }
+
+  function edMsg(html, ok){ $("edMsg").innerHTML = `<div class="msg ${ok?'msg-ok':'msg-err'}">${html}</div>`; }
+
+  async function uploadAvatar(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast("El archivo debe ser una imagen.");
+    if (file.size > 5*1024*1024) return toast("La imagen supera los 5 MB.");
+    $("e-avatar-status").textContent = "Subiendo…";
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g,"") || "png";
+    const path = `${session.user.id}/avatar_${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from("avatars").upload(path, file, { upsert: true, cacheControl: "3600" });
+    if (error) { $("e-avatar-status").textContent = "Error al subir."; return toast("Error al subir: " + error.message); }
+    const { data } = sb.storage.from("avatars").getPublicUrl(path);
+    const url = data.publicUrl;
+    $("e-avatar").value = url;
+    const p = $("e-avatar-prev"); p.src = url; p.style.visibility = "visible";
+    $("e-avatar-status").textContent = "✅ Imagen lista (recuerda Guardar).";
+    toast("Imagen subida");
+  }
+
+  async function saveProfile() {
+    const username = $("e-username").value.trim().toLowerCase();
+    if (!USER_RE.test(username)) return edMsg("Usuario inválido: 3-30 caracteres, solo minúsculas, números, - o _.");
+    if (username !== editing.username) {
+      const { data: taken } = await sb.from("profiles").select("username").eq("username", username).maybeSingle();
+      if (taken) return edMsg("Ese nombre de usuario ya está tomado.");
+    }
+    const payload = {
+      username,
+      display_name: $("e-name").value.trim(),
+      company: $("e-company").value.trim(),
+      bio: $("e-bio").value.trim(),
+      avatar_url: $("e-avatar").value.trim(),
+      phone: $("e-phone").value.trim(),
+      email_public: $("e-email").value.trim(),
+      location: $("e-location").value.trim(),
+      location_url: $("e-locurl").value.trim(),
+      theme: { bg1:$("e-bg1").value, bg2:$("e-bg2").value, accent:$("e-accent").value },
+      links: editing.links,
+      socials: editing.socials.filter(s => (s.url||"").trim())
+    };
+    $("saveBtn").disabled = true;
+    const { error } = await sb.from("profiles").update(payload).eq("id", session.user.id);
+    $("saveBtn").disabled = false;
+    if (error) return edMsg(esc(error.message));
+    editing.username = username;
+    edMsg("✅ Guardado.", true); toast("Cambios guardados");
+  }
+
+  window.copyLink = async (url) => { try{ await navigator.clipboard.writeText(url); toast("Enlace copiado"); }catch(e){ toast(url); } };
+  window.confirmDelete = async (ev) => {
+    ev.preventDefault();
+    if (!confirm("¿Seguro que quieres eliminar tu página? Borra tus datos y no se puede deshacer.")) return;
+    const { error } = await sb.from("profiles").delete().eq("id", session.user.id);
+    if (error) return edMsg(esc(error.message));
+    toast("Página eliminada"); go("/");
+  };
+
+  // ===== Página pública =====
+  async function renderPublic(username) {
+    app().innerHTML = `<div class="loading">Cargando…</div>`;
+    const { data: p, error } = await sb.from("profiles").select("*").eq("username", username.toLowerCase()).maybeSingle();
+    if (error) { app().innerHTML = `<div class="card center"><p class="msg msg-err">Error al cargar.</p></div>`; return; }
+    if (!p) { app().innerHTML = `<div class="card center"><h2>Página no encontrada</h2><p class="muted">No existe “${esc(username)}”.</p><a class="btn btn-accent" href="#/" style="margin-top:12px">Ir al inicio</a></div>`; return; }
+    const t = p.theme || {}; const r = document.documentElement.style;
+    if (t.bg1) r.setProperty("--bg-1", t.bg1);
+    if (t.bg2) r.setProperty("--bg-2", t.bg2);
+    if (t.accent) r.setProperty("--accent", t.accent);
+    document.title = p.display_name || p.username;
+
+    const info = [];
+    if (p.phone) info.push(`<span>📞 <a href="tel:${esc((p.phone||'').replace(/\s/g,''))}">${esc(p.phone)}</a></span>`);
+    if (p.location) info.push(p.location_url ? `<span>📍 <a href="${esc(p.location_url)}" target="_blank" rel="noopener">${esc(p.location)}</a></span>` : `<span>📍 ${esc(p.location)}</span>`);
+    if (p.email_public) info.push(`<span>✉️ <a href="mailto:${esc(p.email_public)}">${esc(p.email_public)}</a></span>`);
+
+    const links = (p.links||[]).map(l => `<a class="link" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="ico">${esc(l.icon)}</span> ${esc(l.label)}</a>`).join("");
+    const socials = (p.socials||[]).map(s => {
+      const net = NET[s.type];
+      const icon = net ? net.svg : esc(s.icon||'🔗');
+      return `<a href="${esc(socialUrl(s))}" target="_blank" rel="noopener" title="${esc(net?net.name:(s.label||''))}" aria-label="${esc(net?net.name:(s.label||''))}">${icon}</a>`;
+    }).join("");
+
+    app().innerHTML = `
+      <div class="pub">
+        ${p.avatar_url ? `<img class="avatar" src="${esc(p.avatar_url)}" alt="Foto" onerror="this.style.display='none'">` : `<div class="avatar"></div>`}
+        <h1>${esc(p.display_name || p.username)}</h1>
+        ${p.company ? `<div class="company">${esc(p.company)}</div>` : ""}
+        ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ""}
+        ${info.length ? `<div class="info">${info.join("")}</div>` : ""}
+        ${links ? `<nav class="links">${links}</nav>` : ""}
+        ${socials ? `<div class="socials">${socials}</div>` : ""}
+        <footer>Hecho con ${esc(SITE)} · <a href="#/register">Crea la tuya</a></footer>
+      </div>`;
+  }
+
+  async function boot() {
+    if (configured) {
+      const { data } = await sb.auth.getSession();
+      session = data.session;
+      sb.auth.onAuthStateChange((_e, s) => { session = s; renderTop(); });
+    }
+    router();
+  }
+  window.addEventListener("hashchange", router);
+  boot();
+  </script>
+</body>
+</html>
