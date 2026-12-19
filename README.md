@@ -6,7 +6,7 @@ _Un diseño de Carlos Arturo Valdez C._
 
 ## Cómo funciona
 
-1. Tú generas un **código** único por llavero (en la portada hay un botón "🎲 Generar código y enlace").
+1. Tú generas un **código** único por llavero en tu página oculta de vendedor: `https://greenpower21.github.io/artlinks/#/vendedor` (no está enlazada; el cliente no la ve). Un código por llavero.
 2. Grabas en el chip NFC la dirección: `https://greenpower21.github.io/artlinks/#/u/CODIGO`
 3. El cliente escanea el llavero → ve **"🎉 ¡Felicidades por tu llavero!"** → llena su info y elige un **PIN**.
 4. Cuando quiera cambiar algo, escanea de nuevo, pulsa **✏️ Editar** y escribe su PIN.

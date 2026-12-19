@@ -178,6 +178,7 @@
     const h=(location.hash.slice(1)||"/");
     if(h.startsWith("/u/")) return showCode(decodeURIComponent(h.slice(3)).toLowerCase());
     applyTheme(DEFAULT_THEME);
+    if(h==="/vendedor"||h==="/admin") return renderSeller();
     return renderHome();
   }
 
@@ -185,29 +186,42 @@
 
   function renderHome(){
     app().innerHTML=`
-      <div class="hero">
+      <div class="hero" style="padding-top:46px">
         <h1>Un toque y<br>el mundo te conoce</h1>
-        <p>Una sola página con tu info, tus redes y tus enlaces. Tócala con tu llavero ${esc(SITE)} y listo.</p>
+        <p>Acerca tu llavero ${esc(SITE)} a tu teléfono y tu página se abre al instante.</p>
       </div>
-      <div class="card">
-        <div class="field"><label>¿Ya tienes tu llavero? Escribe tu código</label>
-          <div class="item"><input id="go-code" placeholder="mi-codigo" /><button class="btn btn-accent" id="go-btn">Abrir</button></div>
-          <div class="help">O escanea el llavero con tu teléfono y abre tu página directo.</div>
-        </div>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <h2 style="font-size:1.05rem">¿Vendes llaveros ${esc(SITE)}?</h2>
-        <p class="muted" style="font-size:.86rem">Genera un código único para cada llavero y grábalo en el chip NFC apuntando a esta dirección. El cliente lo escanea y configura su página.</p>
-        <button class="btn btn-ghost" id="gen-btn" style="margin-top:8px">🎲 Generar código y enlace</button>
-        <div id="gen-out" style="margin-top:10px"></div>
+      <div class="card center">
+        <p class="muted" style="font-size:.88rem">¿Tu teléfono no abrió el llavero? Escribe el código que viene en él:</p>
+        <div class="item" style="margin-top:10px"><input id="go-code" placeholder="código de tu llavero" /><button class="btn btn-accent" id="go-btn">Abrir</button></div>
       </div>
       ${CREDIT?`<footer style="margin-top:34px">${esc(CREDIT)}</footer>`:""}`;
     const open=()=>{ const c=($("go-code").value||"").trim().toLowerCase(); if(c) go("/u/"+encodeURIComponent(c)); };
     $("go-btn").onclick=open; $("go-code").addEventListener("keydown",e=>{ if(e.key==="Enter") open(); });
+  }
+
+  // Página oculta solo para el vendedor (no enlazada desde ningún lado)
+  function renderSeller(){
+    app().innerHTML=`
+      <div class="card">
+        <h2>Panel del vendedor</h2>
+        <p class="muted" style="font-size:.86rem">Genera un código único para cada llavero y grábalo en el chip NFC. El cliente lo escanea y configura su página. <b>Un código por llavero.</b></p>
+        <button class="btn btn-accent" id="gen-btn" style="margin-top:10px">🎲 Generar código y enlace</button>
+        <div id="gen-out" style="margin-top:12px"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2 style="font-size:1.05rem">Cómo grabar el llavero</h2>
+        <ol class="muted" style="font-size:.86rem;margin:8px 0 0 18px;line-height:1.7">
+          <li>Instala <b>NFC Tools</b> (gratis, Android o iPhone).</li>
+          <li>Pestaña <b>Escribir</b> → <b>Añadir un registro</b> → <b>URL</b>.</li>
+          <li>Pega el enlace generado y toca <b>Escribir</b>.</li>
+          <li>Acerca el llavero al teléfono hasta que diga OK.</li>
+        </ol>
+      </div>
+      <a class="btn btn-ghost" href="#/" style="margin-top:14px">← Inicio</a>`;
     $("gen-btn").onclick=()=>{
       const c=Math.random().toString(36).slice(2,8);
       const url=`${location.origin}${location.pathname}#/u/${c}`;
-      $("gen-out").innerHTML=`<div class="msg msg-ok">Código: <b>${c}</b><br>Graba en el NFC:<br><a href="#/u/${c}">${esc(url)}</a>
+      $("gen-out").innerHTML=`<div class="msg msg-ok">Código: <b>${c}</b><br>Graba en el NFC este enlace:<br><a href="#/u/${c}">${esc(url)}</a>
         <br><button class="btn-mini" style="margin-top:8px" onclick="copyText('${esc(url)}')">Copiar enlace</button></div>`;
     };
   }
