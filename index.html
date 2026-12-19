@@ -121,11 +121,12 @@
 
   const PALETTES = [
     { name:"Nocturno", bg1:"#0f172a", bg2:"#1e293b", accent:"#38bdf8", text:"#f8fafc" },
-    { name:"Rosa",     bg1:"#1a0f1e", bg2:"#3b1533", accent:"#f472b6", text:"#fdf2f8" },
-    { name:"Esmeralda",bg1:"#052e2b", bg2:"#0c3d34", accent:"#34d399", text:"#ecfdf5" },
-    { name:"Oro",      bg1:"#0a0a0a", bg2:"#1c1917", accent:"#eab308", text:"#fafaf9" },
-    { name:"Púrpura",  bg1:"#1e1033", bg2:"#2e1065", accent:"#a78bfa", text:"#f5f3ff" },
     { name:"Océano",   bg1:"#082f49", bg2:"#0c4a6e", accent:"#22d3ee", text:"#ecfeff" },
+    { name:"Oro",      bg1:"#000000", bg2:"#1a1206", accent:"#d4af37", text:"#f7f0dc" },
+    { name:"Rosa",     bg1:"#1c0f1a", bg2:"#3b1533", accent:"#fb6fb5", text:"#fdf2f8" },
+    { name:"Fucsia",   bg1:"#1f0a1b", bg2:"#4a0e3e", accent:"#ff2d95", text:"#ffe9f4" },
+    { name:"Púrpura",  bg1:"#1e1033", bg2:"#2e1065", accent:"#a78bfa", text:"#f5f3ff" },
+    { name:"Esmeralda",bg1:"#052e2b", bg2:"#0c3d34", accent:"#34d399", text:"#ecfdf5" },
     { name:"Atardecer",bg1:"#2b1016", bg2:"#4a1d24", accent:"#fb7185", text:"#fff1f2" },
     { name:"Día",      bg1:"#eef2f7", bg2:"#dde5ef", accent:"#2563eb", text:"#0f172a", mode:"light" },
     { name:"Crema",    bg1:"#faf6ef", bg2:"#efe6d6", accent:"#c2410c", text:"#1c1917", mode:"light" },
@@ -199,43 +200,227 @@
     $("go-btn").onclick=open; $("go-code").addEventListener("keydown",e=>{ if(e.key==="Enter") open(); });
   }
 
-  // Página oculta solo para el vendedor (no enlazada desde ningún lado)
-  function renderSeller(){
+  window.copyText=async u=>{ try{ await navigator.clipboard.writeText(u); toast("Copiado"); }catch(e){ toast(u); } };
+
+  // ===================== PANEL ADMINISTRATIVO (oculto) =====================
+  // Protegido: login + 2FA (app autenticadora) + sesión única + cierre a 30 min.
+  let adminToken=null, adminTimer=null, adminWatch=null;
+  const MAX_MS=30*60*1000;
+  const fullUrl=c=>`${location.origin}${location.pathname}#/u/${c}`;
+
+  async function renderSeller(){
+    app().innerHTML=`<div class="loading">Cargando…</div>`;
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session) return renderLogin();
+    const at=parseInt(localStorage.getItem("admin_at")||"0",10);
+    if(at && Date.now()-at>MAX_MS){ await sb.auth.signOut(); localStorage.removeItem("admin_at"); return renderLogin("Tu sesión expiró (30 min). Entra de nuevo."); }
+    let factors=null;
+    try { const r=await sb.auth.mfa.listFactors(); factors=r.data; } catch(e){}
+    const verified=factors&&factors.totp&&factors.totp.find(f=>f.status==="verified");
+    let aal=null; try { const r=await sb.auth.mfa.getAuthenticatorAssuranceLevel(); aal=r.data; } catch(e){}
+    if(verified && aal && aal.currentLevel!=="aal2") return renderMfaChallenge(verified.id);
+    if(!verified) return renderMfaEnroll();
+    const { data: ok }=await sb.rpc("is_admin");
+    if(ok!==true) return renderPending();
+    return startAdmin();
+  }
+
+  function renderLogin(msg){
+    app().innerHTML=`
+      <div class="card" style="max-width:380px;margin:30px auto 0">
+        <h2 class="center">Panel · Acceso</h2>
+        <p class="muted center" style="font-size:.84rem;margin-bottom:12px">Solo para el administrador.</p>
+        <div id="lmsg">${msg?`<div class="msg msg-err">${esc(msg)}</div>`:""}</div>
+        <div class="field"><label>Correo</label><input id="l-email" type="email" autocomplete="username"></div>
+        <div class="field"><label>Contraseña</label><input id="l-pass" type="password" autocomplete="current-password"></div>
+        <button class="btn btn-accent btn-block" id="l-btn">Entrar</button>
+        <button class="btn btn-ghost btn-block" id="l-signup" style="margin-top:8px">Crear acceso (primera vez)</button>
+        <div class="center" style="margin-top:10px"><a href="#/" class="muted" style="font-size:.8rem">← Inicio</a></div>
+      </div>`;
+    const creds=()=>({ email:($("l-email").value||"").trim(), password:$("l-pass").value||"" });
+    const submit=async()=>{
+      const { email, password }=creds();
+      if(!email||!password) return;
+      $("l-btn").disabled=true;
+      const { error }=await sb.auth.signInWithPassword({ email, password });
+      $("l-btn").disabled=false;
+      if(error){ $("lmsg").innerHTML=`<div class="msg msg-err">${esc(error.message)}</div>`; return; }
+      renderSeller();
+    };
+    $("l-signup").onclick=async()=>{
+      const { email, password }=creds();
+      if(!email || password.length<8){ $("lmsg").innerHTML=`<div class="msg msg-err">Escribe tu correo y una contraseña de al menos 8 caracteres.</div>`; return; }
+      $("l-signup").disabled=true;
+      const { data, error }=await sb.auth.signUp({ email, password });
+      $("l-signup").disabled=false;
+      if(error){ $("lmsg").innerHTML=`<div class="msg msg-err">${esc(error.message)}</div>`; return; }
+      if(data.session) return renderSeller();
+      $("lmsg").innerHTML=`<div class="msg msg-ok">Cuenta creada. Ahora pulsa <b>Entrar</b>.</div>`;
+    };
+    $("l-btn").onclick=submit; $("l-pass").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+  }
+
+  function renderPending(){
+    app().innerHTML=`
+      <div class="card" style="max-width:380px;margin:30px auto 0;text-align:center">
+        <div style="font-size:1.8rem">⏳</div>
+        <h2>Acceso casi listo</h2>
+        <p class="muted" style="font-size:.85rem">Tu cuenta y tu 2FA quedaron configurados. Falta activar tus permisos de administrador. Pulsa Actualizar cuando te confirmen.</p>
+        <div class="row" style="margin-top:14px"><button class="btn btn-ghost" id="p-out">Cerrar sesión</button><button class="btn btn-accent" id="p-ref">Actualizar</button></div>
+      </div>`;
+    $("p-ref").onclick=renderSeller;
+    $("p-out").onclick=()=>doAdminLogout("");
+  }
+
+  async function renderMfaEnroll(){
+    app().innerHTML=`<div class="loading">Preparando seguridad…</div>`;
+    try { const { data }=await sb.auth.mfa.listFactors(); const un=((data&&data.all)||[]).filter(f=>f.status!=="verified"); for(const f of un) await sb.auth.mfa.unenroll({ factorId:f.id }); } catch(e){}
+    const { data, error }=await sb.auth.mfa.enroll({ factorType:"totp" });
+    if(error) return renderLogin("No se pudo iniciar 2FA: "+error.message);
+    const fid=data.id;
+    app().innerHTML=`
+      <div class="card" style="max-width:400px;margin:20px auto 0">
+        <h2 class="center">Activa tu 2FA</h2>
+        <p class="muted center" style="font-size:.83rem">Escanea este código con <b>Google Authenticator</b> o <b>Microsoft Authenticator</b> y escribe el número de 6 dígitos.</p>
+        <div class="center" style="margin:14px 0"><img src="${data.totp.qr_code}" alt="QR" style="width:200px;height:200px;background:#fff;border-radius:12px;padding:8px"></div>
+        <p class="muted center" style="font-size:.72rem;word-break:break-all">¿No puedes escanear? Clave: <b>${esc(data.totp.secret)}</b></p>
+        <div id="mmsg"></div>
+        <input class="pininput" id="m-code" inputmode="numeric" maxlength="6" placeholder="000000">
+        <button class="btn btn-accent btn-block" id="m-btn" style="margin-top:12px">Activar y entrar</button>
+      </div>`;
+    const submit=async()=>{
+      const c=($("m-code").value||"").trim(); if(c.length<6) return;
+      $("m-btn").disabled=true;
+      const ch=await sb.auth.mfa.challenge({ factorId:fid });
+      if(ch.error){ $("mmsg").innerHTML=`<div class="msg msg-err">${esc(ch.error.message)}</div>`; $("m-btn").disabled=false; return; }
+      const vr=await sb.auth.mfa.verify({ factorId:fid, challengeId:ch.data.id, code:c });
+      $("m-btn").disabled=false;
+      if(vr.error){ $("mmsg").innerHTML=`<div class="msg msg-err">Código incorrecto, intenta otra vez.</div>`; return; }
+      renderSeller();
+    };
+    $("m-btn").onclick=submit; $("m-code").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+  }
+
+  function renderMfaChallenge(fid){
+    app().innerHTML=`
+      <div class="card" style="max-width:360px;margin:30px auto 0">
+        <h2 class="center">Verificación 2FA</h2>
+        <p class="muted center" style="font-size:.83rem;margin-bottom:10px">Escribe el código de tu app autenticadora.</p>
+        <div id="mmsg"></div>
+        <input class="pininput" id="m-code" inputmode="numeric" maxlength="6" placeholder="000000">
+        <div class="row" style="margin-top:12px"><button class="btn btn-ghost" id="m-out">Salir</button><button class="btn btn-accent" id="m-btn">Verificar</button></div>
+      </div>`;
+    $("m-out").onclick=async()=>{ await sb.auth.signOut(); renderLogin(); };
+    const submit=async()=>{
+      const c=($("m-code").value||"").trim(); if(c.length<6) return;
+      $("m-btn").disabled=true;
+      const ch=await sb.auth.mfa.challenge({ factorId:fid });
+      if(ch.error){ $("mmsg").innerHTML=`<div class="msg msg-err">${esc(ch.error.message)}</div>`; $("m-btn").disabled=false; return; }
+      const vr=await sb.auth.mfa.verify({ factorId:fid, challengeId:ch.data.id, code:c });
+      $("m-btn").disabled=false;
+      if(vr.error){ $("mmsg").innerHTML=`<div class="msg msg-err">Código incorrecto.</div>`; return; }
+      renderSeller();
+    };
+    $("m-btn").onclick=submit; $("m-code").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+  }
+
+  async function doAdminLogout(msg){
+    clearTimeout(adminTimer); clearInterval(adminWatch); adminToken=null; localStorage.removeItem("admin_at");
+    try { await sb.auth.signOut(); } catch(e){}
+    renderLogin(msg||"");
+  }
+
+  async function startAdmin(){
+    adminToken = (window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random())+Date.now();
+    await sb.rpc("admin_claim_session",{ p_token:adminToken });
+    localStorage.setItem("admin_at", String(Date.now()));
+    clearTimeout(adminTimer); adminTimer=setTimeout(()=>doAdminLogout("Sesión cerrada por seguridad (30 min)."), MAX_MS);
+    clearInterval(adminWatch); adminWatch=setInterval(async()=>{
+      if(!location.hash.startsWith("#/vendedor") && location.hash!=="#/admin") return;
+      const { data: ok }=await sb.rpc("admin_session_ok",{ p_token:adminToken });
+      if(ok===false) doAdminLogout("El panel se abrió en otro lugar; esta sesión se cerró.");
+    }, 15000);
+    renderDashboard();
+  }
+
+  function renderDashboard(){
     app().innerHTML=`
       <div class="card">
-        <h2>Panel del vendedor</h2>
-        <p class="muted" style="font-size:.86rem">Genera un código único para cada llavero y grábalo en el chip NFC. El cliente lo escanea y configura su página. <b>Un código por llavero.</b></p>
-        <button class="btn btn-accent" id="gen-btn" style="margin-top:10px">🎲 Generar código y enlace</button>
-        <div id="gen-out" style="margin-top:12px"></div>
+        <div class="row" style="align-items:center"><h2 style="flex:1;min-width:auto">Panel administrativo</h2><button class="btn-mini" id="d-out">Cerrar sesión</button></div>
+        <p class="muted" style="font-size:.8rem">Protegido con 2FA · se cierra solo a los 30 min · un solo lugar a la vez.</p>
       </div>
       <div class="card" style="margin-top:14px">
-        <h2 style="font-size:1.05rem">Cómo grabar el llavero</h2>
-        <ol class="muted" style="font-size:.86rem;margin:8px 0 0 18px;line-height:1.7">
+        <h3 style="font-size:1rem">Nuevo llavero</h3>
+        <div class="field" style="margin-top:8px"><label>Etiqueta (nº de cliente o nombre) — opcional</label><input id="g-label" placeholder="Ej: Cliente 001 / María López"></div>
+        <button class="btn btn-accent" id="g-btn">🎲 Generar código y enlace</button>
+        <div id="g-out" style="margin-top:10px"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="row" style="align-items:center"><h3 style="flex:1;min-width:auto;font-size:1rem">Registrados</h3><button class="btn-mini" id="d-ref">↻ Actualizar</button></div>
+        <div id="d-list" style="margin-top:10px"><div class="muted">Cargando…</div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="font-size:1rem">Cómo grabar el llavero</h3>
+        <ol class="muted" style="font-size:.84rem;margin:8px 0 0 18px;line-height:1.7">
           <li>Instala <b>NFC Tools</b> (gratis, Android o iPhone).</li>
-          <li>Pestaña <b>Escribir</b> → <b>Añadir un registro</b> → <b>URL</b>.</li>
-          <li>Pega el enlace generado y toca <b>Escribir</b>.</li>
+          <li><b>Escribir</b> → <b>Añadir un registro</b> → <b>URL</b> → pega el enlace → <b>Escribir</b>.</li>
           <li>Acerca el llavero al teléfono hasta que diga OK.</li>
         </ol>
-      </div>
-      <a class="btn btn-ghost" href="#/" style="margin-top:14px">← Inicio</a>`;
-    $("gen-btn").onclick=()=>{
+      </div>`;
+    $("d-out").onclick=()=>doAdminLogout("");
+    $("d-ref").onclick=loadList;
+    $("g-btn").onclick=async()=>{
       const c=Math.random().toString(36).slice(2,8);
-      const url=`${location.origin}${location.pathname}#/u/${c}`;
-      $("gen-out").innerHTML=`<div class="msg msg-ok">Código: <b>${c}</b><br>Graba en el NFC este enlace:<br><a href="#/u/${c}">${esc(url)}</a>
-        <br><button class="btn-mini" style="margin-top:8px" onclick="copyText('${esc(url)}')">Copiar enlace</button></div>`;
+      const label=($("g-label").value||"").trim();
+      $("g-btn").disabled=true;
+      const { error }=await sb.rpc("admin_set_label",{ p_code:c, p_label: label||null }); // pre-registra el código
+      $("g-btn").disabled=false;
+      if(error){ toast("Error: "+error.message); return; }
+      $("g-out").innerHTML=`<div class="msg msg-ok">Código: <b>${c}</b>${label?` · ${esc(label)}`:""}<br>Graba en el NFC:<br><a href="#/u/${c}">${esc(fullUrl(c))}</a>
+        <br><button class="btn-mini" style="margin-top:8px" onclick="copyText('${esc(fullUrl(c))}')">Copiar enlace</button></div>`;
+      $("g-label").value=""; loadList();
     };
+    loadList();
   }
-  window.copyText=async u=>{ try{ await navigator.clipboard.writeText(u); toast("Copiado"); }catch(e){ toast(u); } };
+
+  async function loadList(){
+    const box=$("d-list"); if(!box) return;
+    const { data, error }=await sb.rpc("admin_list_pages");
+    if(error){ box.innerHTML=`<div class="msg msg-err">${esc(error.message)}</div>`; return; }
+    if(!data||!data.length){ box.innerHTML=`<div class="muted" style="font-size:.85rem">Aún no hay llaveros registrados.</div>`; return; }
+    box.innerHTML=data.map(p=>{
+      const estado=p.claimed?(p.active?`<span style="color:#4ade80">● activo</span>`:`<span style="color:#f87171">● desactivado</span>`):`<span class="muted">○ sin reclamar</span>`;
+      const label=p.label?`<b>${esc(p.label)}</b> · `:"";
+      return `<div class="group" style="padding:12px;margin:0 0 10px">
+        <div style="font-size:.92rem">${label}${esc(p.display_name||"—")}</div>
+        <div class="muted" style="font-size:.76rem;margin:2px 0 8px">código: <b>${esc(p.code)}</b> · ${estado}</div>
+        <div class="row" style="gap:6px">
+          <button class="btn-mini" onclick="admOpen('${esc(p.code)}')">Ver</button>
+          <button class="btn-mini" onclick="admLabel('${esc(p.code)}')">Etiqueta</button>
+          <button class="btn-mini" onclick="admPin('${esc(p.code)}')">Reset PIN</button>
+          <button class="btn-mini" onclick="admActive('${esc(p.code)}',${p.active?"true":"false"})">${p.active?"Desactivar":"Activar"}</button>
+        </div></div>`;
+    }).join("");
+  }
+  window.admOpen=c=>window.open(fullUrl(c),"_blank");
+  window.admLabel=async c=>{ const v=prompt("Etiqueta para "+c+" (nº de cliente o nombre):"); if(v===null) return; const { error }=await sb.rpc("admin_set_label",{ p_code:c, p_label:v.trim() }); if(error) return toast("Error: "+error.message); toast("Etiqueta guardada"); loadList(); };
+  window.admPin=async c=>{ const v=prompt("Nuevo PIN para "+c+" (mín. 4 dígitos):"); if(v===null) return; if((v||"").trim().length<4) return toast("PIN muy corto"); const { error }=await sb.rpc("admin_reset_pin",{ p_code:c, p_pin:v.trim() }); if(error) return toast("Error: "+error.message); toast("PIN reseteado"); };
+  window.admActive=async(c,cur)=>{ const { error }=await sb.rpc("admin_set_active",{ p_code:c, p_active:!cur }); if(error) return toast("Error: "+error.message); toast(cur?"Desactivado":"Activado"); loadList(); };
 
   async function showCode(c){
     code=c; app().innerHTML=`<div class="loading">Cargando…</div>`;
     if(!CODE_RE.test(c)){ app().innerHTML=`<div class="card center"><h2>Código inválido</h2><p class="muted">Usa 3-40 caracteres: minúsculas, números, - o _.</p><a class="btn btn-accent" href="#/" style="margin-top:12px">Inicio</a></div>`; return; }
-    const COLS="code,display_name,company,bio,avatar_url,phone,email_public,location,location_url,theme,links,socials,claimed";
-    const { data:page, error } = await sb.from("pages").select(COLS).eq("code",c).maybeSingle();
+    const { data:rows, error } = await sb.rpc("get_page",{ p_code:c });
     if(error){ app().innerHTML=`<div class="card center"><p class="msg msg-err">Error al cargar.</p></div>`; return; }
-    if(!page || !page.claimed) return renderClaim(page);
+    const page = rows && rows[0];
+    if(!page) return renderNotFound();
+    if(page.active===false) return renderDisabled();
+    if(!page.claimed) return renderClaim(page);
     return renderView(page);
   }
+
+  function renderNotFound(){ applyTheme(DEFAULT_THEME); app().innerHTML=`<div class="card center" style="margin-top:30px"><div style="font-size:2rem">🔗</div><h2>Llavero no válido</h2><p class="muted">Este código no corresponde a un llavero ${esc(SITE)}. Revisa que lo hayas escrito bien.</p><a class="btn btn-accent" href="#/" style="margin-top:12px">Inicio</a></div>`; }
+  function renderDisabled(){ applyTheme(DEFAULT_THEME); app().innerHTML=`<div class="card center" style="margin-top:30px"><div style="font-size:2rem">🔒</div><h2>Página no disponible</h2><p class="muted">Este llavero está desactivado. Si es tuyo, contacta a quien te lo entregó.</p></div>`; }
 
   function normalize(p){ p=p||{}; return {
     code:code, display_name:p.display_name||"", company:p.company||"", bio:p.bio||"", avatar_url:p.avatar_url||"",

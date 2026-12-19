@@ -46,27 +46,22 @@ create policy "pages_public_read" on public.pages for select using (true);
 create or replace function public.claim_page(p_code text, p_pin text, p_data jsonb)
 returns text
 language plpgsql security definer set search_path = public, extensions as $fn$
+declare was_claimed boolean;
 begin
+  -- Solo se pueden reclamar códigos que el admin pre-generó (ya existen en pages).
   if p_code !~ '^[a-z0-9_-]{3,40}$' then raise exception 'Código inválido'; end if;
   if length(p_pin) < 4 then raise exception 'El PIN debe tener al menos 4 dígitos'; end if;
-  if exists (select 1 from public.pages where code = p_code and claimed) then
-    raise exception 'Esta página ya fue reclamada';
-  end if;
-  insert into public.pages
-    (code, display_name, company, bio, avatar_url, phone, email_public, location, location_url,
-     theme, links, socials, pin_hash, claimed, updated_at)
-  values
-    (p_code, p_data->>'display_name', p_data->>'company', p_data->>'bio', p_data->>'avatar_url',
-     p_data->>'phone', p_data->>'email_public', p_data->>'location', p_data->>'location_url',
-     coalesce(p_data->'theme', '{"bg1":"#0f172a","bg2":"#1e293b","accent":"#38bdf8"}'::jsonb),
-     coalesce(p_data->'links','[]'::jsonb), coalesce(p_data->'socials','[]'::jsonb),
-     extensions.crypt(p_pin, extensions.gen_salt('bf')), true, now())
-  on conflict (code) do update set
-     display_name=excluded.display_name, company=excluded.company, bio=excluded.bio,
-     avatar_url=excluded.avatar_url, phone=excluded.phone, email_public=excluded.email_public,
-     location=excluded.location, location_url=excluded.location_url, theme=excluded.theme,
-     links=excluded.links, socials=excluded.socials, pin_hash=excluded.pin_hash,
-     claimed=true, updated_at=now();
+  select claimed into was_claimed from public.pages where code = p_code;
+  if not found then raise exception 'Este código no está disponible. Pide uno válido a quien te dio el llavero.'; end if;
+  if was_claimed then raise exception 'Esta página ya fue reclamada'; end if;
+  update public.pages set
+     display_name=p_data->>'display_name', company=p_data->>'company', bio=p_data->>'bio',
+     avatar_url=p_data->>'avatar_url', phone=p_data->>'phone', email_public=p_data->>'email_public',
+     location=p_data->>'location', location_url=p_data->>'location_url',
+     theme=coalesce(p_data->'theme', theme), links=coalesce(p_data->'links','[]'::jsonb),
+     socials=coalesce(p_data->'socials','[]'::jsonb),
+     pin_hash=extensions.crypt(p_pin, extensions.gen_salt('bf')), claimed=true, updated_at=now()
+  where code = p_code;
   return 'ok';
 end; $fn$;
 

@@ -6,11 +6,12 @@ _Un diseño de Carlos Arturo Valdez C._
 
 ## Cómo funciona
 
-1. Tú generas un **código** único por llavero en tu página oculta de vendedor: `https://greenpower21.github.io/artlinks/#/vendedor` (no está enlazada; el cliente no la ve). Un código por llavero.
-2. Grabas en el chip NFC la dirección: `https://greenpower21.github.io/artlinks/#/u/CODIGO`
-3. El cliente escanea el llavero → ve **"🎉 ¡Felicidades por tu llavero!"** → llena su info y elige un **PIN**.
-4. Cuando quiera cambiar algo, escanea de nuevo, pulsa **✏️ Editar** y escribe su PIN.
-5. Cualquier visitante solo ve la página; sin PIN no puede editar.
+1. Entras a tu **panel administrativo** (oculto): `https://greenpower21.github.io/artlinks/#/vendedor`. Requiere **login + 2FA**, se cierra solo a los 30 min y solo se usa en un lugar a la vez.
+2. Generas un **código** único por llavero (opcionalmente con una **etiqueta**: nº de cliente o nombre). Solo los códigos que tú generas pueden reclamarse.
+3. Grabas en el chip NFC la dirección: `https://greenpower21.github.io/artlinks/#/u/CODIGO`
+4. El cliente escanea el llavero → ve **"🎉 ¡Felicidades por tu llavero!"** → llena su info y elige un **PIN**.
+5. Cuando quiera cambiar algo, escanea de nuevo, pulsa **✏️ Editar** y escribe su PIN.
+6. Desde el panel ves a todos los **registrados**, puedes **resetear el PIN** de un cliente o **desactivar** un llavero perdido. Cualquier visitante solo ve la página; sin PIN no puede editar.
 
 ## Archivos
 
@@ -18,7 +19,8 @@ _Un diseño de Carlos Arturo Valdez C._
 |---|---|
 | `index.html` | La app completa (una sola página). |
 | `config.js` | URL y clave pública de Supabase + nombre del sitio. **Es pública, no hay secreto.** |
-| `supabase-nfc.sql` | Base de datos del modelo NFC con PIN (**este es el que se usa**). |
+| `supabase-nfc.sql` | Base de datos del modelo NFC con PIN (córrelo primero). |
+| `supabase-admin.sql` | Panel admin: login, ver registrados, etiquetas, resetear PIN, desactivar, sesión única. Córrelo después. |
 | `supabase-setup.sql` | Esquema viejo con cuentas por correo (ya no se usa). |
 | `email-confirmacion.html` | Plantilla de correo amable (solo si algún día activas cuentas por correo). |
 
