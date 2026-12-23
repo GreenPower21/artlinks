@@ -116,6 +116,32 @@
     .preview-card .socials { margin:14px 0 2px; gap:18px; }
     .preview-card .bio { font-size:.84rem; }
 
+    /* Asistente por pasos */
+    .wiz { max-width:520px; margin:0 auto; }
+    .wiz-top { display:flex; align-items:center; gap:12px; padding:2px 0 20px; }
+    .wiz-back { width:40px; height:40px; border-radius:50%; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:1.15rem; cursor:pointer; flex:0 0 40px; transition:background .15s; }
+    .wiz-back:hover { background:var(--card-hover); }
+    .wiz-back[hidden] { visibility:hidden; }
+    .wiz-prog { flex:1; height:9px; border-radius:999px; background:var(--field-bg); overflow:hidden; }
+    .wiz-prog-fill { height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .4s cubic-bezier(.33,1,.68,1); }
+    .wiz-badge { font-weight:800; color:var(--accent); font-size:1.3rem; flex:0 0 auto; }
+    .wiz-head { margin-bottom:18px; }
+    .wiz-head h2 { font-size:1.55rem; letter-spacing:-.02em; text-align:left; }
+    .wiz-head p { color:var(--text-dim); font-size:.92rem; margin-top:5px; }
+    .wiz-anim { animation:wizIn .26s cubic-bezier(.33,1,.68,1); }
+    @keyframes wizIn { from { opacity:0; transform:translateX(22px); } to { opacity:1; transform:none; } }
+    .wiz-nav { margin-top:22px; }
+    .wiz-skip { display:block; margin:12px auto 0; background:none; border:none; color:var(--text-dim); font-size:.9rem; cursor:pointer; text-decoration:underline; }
+    .plat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .plat { position:relative; display:flex; flex-direction:column; align-items:center; gap:9px; padding:18px 6px; border-radius:16px; border:2px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; transition:transform .12s, border-color .15s, background .15s; }
+    .plat:hover { background:var(--card-hover); }
+    .plat:active { transform:scale(.94); }
+    .plat.sel { border-color:var(--accent); background:var(--card-hover); }
+    .plat.sel::after { content:"✓"; position:absolute; top:6px; right:8px; color:var(--accent); font-weight:800; font-size:.9rem; }
+    .plat .pico { width:34px; height:34px; display:flex; align-items:center; justify-content:center; }
+    .plat .pico svg { width:100%; height:100%; fill:currentColor; }
+    .plat .pnm { font-size:.8rem; text-align:center; line-height:1.15; }
+
     .hero { text-align:center; padding:20px 0 10px; }
     .hero p { color:var(--text-dim); max-width:430px; margin:10px auto 20px; }
     .loading { text-align:center; padding:60px 0; color:var(--text-dim); }
@@ -452,58 +478,7 @@
     theme:p.theme||{...DEFAULT_THEME}, links:p.links||[], socials:(p.socials||[]).map(s=>s.type?s:{type:guessType(s),url:s.url||""}) }; }
   function guessType(s){ const u=(s.url||"").toLowerCase(); for(const k in NET) if(k!=="website"&&u.includes(k)) return k; if(u.includes("wa.me")) return "whatsapp"; return "website"; }
 
-  function fieldsHtml(){
-    return `
-      <div class="preview-panel"><div class="preview-label">Vista previa en vivo</div>
-        <div class="preview-card"><div class="pub" id="livePreview"></div></div></div>
-      <div class="field"><label>Foto de perfil</label>
-        <div class="avatar-edit">
-          <img id="e-avatar-prev" class="avatar-sm" src="${esc(editing.avatar_url)}" alt="" onerror="this.style.visibility='hidden'">
-          <div><input type="file" id="e-avatar-file" accept="image/*" style="display:none">
-            <button type="button" class="btn-mini" id="e-avatar-btn">📷 Subir imagen</button>
-            <div id="e-avatar-status" class="help">JPG, PNG, WebP o GIF · máximo 5 MB</div></div>
-        </div>
-        <input id="e-avatar" value="${esc(editing.avatar_url)}" placeholder="…o pega el enlace de una imagen"></div>
-      <div class="field"><label>Nombre o título</label><input id="e-name" value="${esc(editing.display_name)}" placeholder="Tu nombre"></div>
-      <div class="field"><label>Empresa (opcional)</label><input id="e-company" value="${esc(editing.company)}"></div>
-      <div class="field"><label>Descripción / bio</label><textarea id="e-bio">${esc(editing.bio)}</textarea></div>
-      <div class="row">
-        <div class="field"><label>Teléfono</label><input id="e-phone" value="${esc(editing.phone)}"></div>
-        <div class="field"><label>Correo visible</label><input id="e-email" value="${esc(editing.email_public)}"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Ubicación</label><input id="e-location" value="${esc(editing.location)}"></div>
-        <div class="field"><label>Enlace del mapa</label><input id="e-locurl" value="${esc(editing.location_url)}"></div>
-      </div>
-      <div class="field"><label>Colores (elige una paleta)</label>
-        <div class="palettes" id="palettes"></div>
-        <details class="adv"><summary>Colores personalizados</summary>
-          <div class="colorrow">
-            <label>Fondo 1 <input type="color" id="e-bg1" value="${esc(editing.theme.bg1||'#0f172a')}"></label>
-            <label>Fondo 2 <input type="color" id="e-bg2" value="${esc(editing.theme.bg2||'#1e293b')}"></label>
-            <label>Acento <input type="color" id="e-accent" value="${esc(editing.theme.accent||'#38bdf8')}"></label>
-          </div></details>
-      </div>
-      <div class="group"><h3>Redes sociales</h3><div class="sub">Pulsa una red y pega tu enlace o usuario.</div>
-        <div class="quickadd" id="quickadd"></div><div id="socials-list"></div></div>
-      <div class="group"><h3>Botones de enlaces</h3><div class="sub">Botones grandes: tu web, tu tienda, lo que quieras.</div>
-        <div id="links-list"></div><button class="btn-mini" id="addLink">+ Añadir botón</button></div>`;
-  }
-
   function refreshPreview(){ const el=$("livePreview"); if(el) el.innerHTML=profileBody(editing,{preview:true}); }
-
-  function wireFields(){
-    renderPalettes(); renderQuick(); renderSocials(); renderLinks();
-    const bind=(id,key)=>{ const el=$(id); if(el) el.oninput=()=>{ editing[key]=el.value; refreshPreview(); }; };
-    bind("e-name","display_name"); bind("e-company","company"); bind("e-bio","bio");
-    bind("e-phone","phone"); bind("e-email","email_public"); bind("e-location","location"); bind("e-locurl","location_url");
-    $("addLink").onclick=()=>{ editing.links.push({icon:"🔗",label:"Nuevo enlace",url:"https://"}); renderLinks(); refreshPreview(); };
-    $("e-avatar-btn").onclick=()=>$("e-avatar-file").click();
-    $("e-avatar-file").onchange=e=>uploadAvatar(e.target.files[0]);
-    $("e-avatar").oninput=()=>{ const v=$("e-avatar").value.trim(); const p=$("e-avatar-prev"); p.src=v; p.style.visibility=v?"visible":"hidden"; editing.avatar_url=v; refreshPreview(); };
-    ["bg1","bg2","accent"].forEach(k=>{ $("e-"+k).oninput=()=>{ editing.theme={ bg1:$("e-bg1").value, bg2:$("e-bg2").value, accent:$("e-accent").value }; applyTheme(editing.theme); markPalette(); }; });
-    refreshPreview();
-  }
 
   function renderPalettes(){
     const c=$("palettes"); c.innerHTML="";
@@ -558,47 +533,175 @@
   }
 
   function collectData(){
-    return { display_name:$("e-name").value.trim(), company:$("e-company").value.trim(), bio:$("e-bio").value.trim(),
-      avatar_url:$("e-avatar").value.trim(), phone:$("e-phone").value.trim(), email_public:$("e-email").value.trim(),
-      location:$("e-location").value.trim(), location_url:$("e-locurl").value.trim(),
+    return { display_name:(editing.display_name||"").trim(), company:(editing.company||"").trim(), bio:(editing.bio||"").trim(),
+      avatar_url:(editing.avatar_url||"").trim(), phone:(editing.phone||"").trim(), email_public:(editing.email_public||"").trim(),
+      location:(editing.location||"").trim(), location_url:(editing.location_url||"").trim(),
       theme:editing.theme, links:editing.links, socials:editing.socials.filter(s=>(s.url||"").trim()) };
   }
-  function fmsg(html,ok){ $("fMsg").innerHTML=`<div class="msg ${ok?'msg-ok':'msg-err'}">${html}</div>`; }
+
+  // ====== Asistente por pasos (reclamar / editar) ======
+  let wizIdx=0, wizMode="claim", wizSteps=[];
+  const STEP_DEFS = {
+    platforms:{ t:"¿En qué plataformas estás?", s:"Elige las que uses. Puedes cambiarlas cuando quieras.", skip:true },
+    links:{ t:"Agrega tus enlaces", s:"Tus redes, tu contacto y los botones que quieras.", skip:true },
+    profile:{ t:"Datos de tu perfil", s:"Esta información será visible en tu página.", skip:false },
+    design:{ t:"Dale color", s:"Elige una paleta y mírala en vivo.", skip:false },
+    pin:{ t:"Tu PIN para editar", s:"De 4 a 12 dígitos. Guárdalo: lo necesitarás para cambiar tu página.", skip:false }
+  };
+
+  function avatarFieldHtml(){ return `
+    <div class="field"><label>Foto de perfil</label>
+      <div class="avatar-edit">
+        <img id="e-avatar-prev" class="avatar-sm" src="${esc(editing.avatar_url)}" alt="" onerror="this.style.visibility='hidden'">
+        <div><input type="file" id="e-avatar-file" accept="image/*" style="display:none">
+          <button type="button" class="btn-mini" id="e-avatar-btn">📷 Subir imagen</button>
+          <div id="e-avatar-status" class="help">JPG, PNG, WebP o GIF · máximo 5 MB</div></div>
+      </div>
+      <input id="e-avatar" value="${esc(editing.avatar_url)}" placeholder="…o pega el enlace de una imagen"></div>`; }
+
+  const previewPanel = `<div class="preview-panel"><div class="preview-label">Vista previa en vivo</div><div class="preview-card"><div class="pub" id="livePreview"></div></div></div>`;
+
+  const STEP_HTML = {
+    platforms: ()=>`<div class="plat-grid" id="platGrid"></div>`,
+    links: ()=>`
+      <div id="socials-list"></div>
+      <div id="noPlat" class="muted" style="font-size:.85rem;margin-bottom:6px;display:none">Aún no elegiste plataformas (paso anterior). También puedes agregar botones abajo.</div>
+      <div class="group"><h3>Contacto</h3><div class="sub">Opcional.</div>
+        <div class="row">
+          <div class="field"><label>Teléfono</label><input id="e-phone" value="${esc(editing.phone)}"></div>
+          <div class="field"><label>Correo visible</label><input id="e-email" value="${esc(editing.email_public)}"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Ubicación</label><input id="e-location" value="${esc(editing.location)}"></div>
+          <div class="field"><label>Enlace del mapa</label><input id="e-locurl" value="${esc(editing.location_url)}"></div>
+        </div></div>
+      <div class="group"><h3>Otros enlaces</h3><div class="sub">Botones grandes: tu web, tu tienda, lo que quieras.</div>
+        <div id="links-list"></div><button class="btn-mini" id="addLink">+ Añadir botón</button></div>`,
+    profile: ()=>`
+      ${previewPanel}
+      ${avatarFieldHtml()}
+      <div class="field"><label>Nombre visible</label><input id="e-name" value="${esc(editing.display_name)}" placeholder="Tu nombre"></div>
+      <div class="field"><label>Empresa o cargo (opcional)</label><input id="e-company" value="${esc(editing.company)}"></div>
+      <div class="field"><label>Bio</label><textarea id="e-bio" placeholder="Una o dos líneas sobre lo que haces">${esc(editing.bio)}</textarea></div>`,
+    design: ()=>`
+      ${previewPanel}
+      <div class="field"><label>Elige una paleta</label>
+        <div class="palettes" id="palettes"></div>
+        <details class="adv"><summary>Colores personalizados</summary>
+          <div class="colorrow">
+            <label>Fondo 1 <input type="color" id="e-bg1" value="${esc(editing.theme.bg1||'#0f172a')}"></label>
+            <label>Fondo 2 <input type="color" id="e-bg2" value="${esc(editing.theme.bg2||'#1e293b')}"></label>
+            <label>Acento <input type="color" id="e-accent" value="${esc(editing.theme.accent||'#38bdf8')}"></label>
+          </div></details></div>`,
+    pin: ()=>`
+      <div class="group"><h3>🔒 Tu PIN</h3><div class="sub">Guárdalo bien: lo necesitarás para editar tu página después.</div>
+        <div class="row">
+          <div class="field"><label>PIN (4 a 12 dígitos)</label><input id="e-pin" type="password" inputmode="numeric" autocomplete="new-password"></div>
+          <div class="field"><label>Repite el PIN</label><input id="e-pin2" type="password" inputmode="numeric" autocomplete="new-password"></div>
+        </div></div>`
+  };
+
+  function wireAvatar(){
+    $("e-avatar-btn").onclick=()=>$("e-avatar-file").click();
+    $("e-avatar-file").onchange=e=>uploadAvatar(e.target.files[0]);
+    $("e-avatar").oninput=()=>{ const v=$("e-avatar").value.trim(); const p=$("e-avatar-prev"); if(p){ p.src=v; p.style.visibility=v?"visible":"hidden"; } editing.avatar_url=v; refreshPreview(); };
+  }
+  function wireColors(){ ["bg1","bg2","accent"].forEach(k=>{ const el=$("e-"+k); if(el) el.oninput=()=>{ editing.theme={ bg1:$("e-bg1").value, bg2:$("e-bg2").value, accent:$("e-accent").value }; applyTheme(editing.theme); markPalette(); }; }); }
+  const bindNow=(id,key)=>{ const el=$(id); if(el) el.oninput=()=>{ editing[key]=el.value; refreshPreview(); }; };
+
+  const STEP_WIRE = {
+    platforms: ()=>renderPlatforms(),
+    links: ()=>{ renderSocials(); renderLinks();
+      const np=$("noPlat"); if(np) np.style.display = editing.socials.length ? "none" : "block";
+      bindNow("e-phone","phone"); bindNow("e-email","email_public"); bindNow("e-location","location"); bindNow("e-locurl","location_url");
+      $("addLink").onclick=()=>{ editing.links.push({icon:"🔗",label:"Nuevo enlace",url:"https://"}); renderLinks(); refreshPreview(); };
+    },
+    profile: ()=>{ wireAvatar(); bindNow("e-name","display_name"); bindNow("e-company","company"); bindNow("e-bio","bio"); refreshPreview(); },
+    design: ()=>{ renderPalettes(); wireColors(); refreshPreview(); },
+    pin: ()=>{ if($("e-pin")) $("e-pin").focus(); }
+  };
+
+  function renderPlatforms(){
+    const grid=$("platGrid"); if(!grid) return;
+    const keys=[...QUICK, ...Object.keys(NET).filter(k=>!QUICK.includes(k))];
+    grid.innerHTML="";
+    keys.forEach(k=>{ const n=NET[k]; if(!n) return;
+      const sel=editing.socials.some(s=>s.type===k);
+      const tile=document.createElement("button"); tile.type="button"; tile.className="plat"+(sel?" sel":"");
+      tile.innerHTML=`<span class="pico">${n.svg}</span><span class="pnm">${esc(n.name)}</span>`;
+      tile.onclick=()=>{ const i=editing.socials.findIndex(s=>s.type===k);
+        if(i>=0) editing.socials.splice(i,1); else editing.socials.push({type:k,url:""});
+        tile.classList.toggle("sel"); refreshPreview(); };
+      grid.appendChild(tile);
+    });
+  }
+
+  function wizMsg(html,ok){ const m=$("wizMsg"); if(m) m.innerHTML=`<div class="msg ${ok?'msg-ok':'msg-err'}">${html}</div>`; }
+  function wizMsgClear(){ const m=$("wizMsg"); if(m) m.innerHTML=""; }
+
+  function launchWizard(mode){
+    wizMode=mode; wizIdx=0;
+    wizSteps = mode==="claim" ? ["platforms","links","profile","design","pin"] : ["platforms","links","profile","design"];
+    app().innerHTML=`
+      <div class="wiz">
+        <div class="wiz-top">
+          <button class="wiz-back" id="wizBack" title="Atrás" hidden>←</button>
+          <div class="wiz-prog"><div class="wiz-prog-fill" id="wizFill"></div></div>
+          <span class="wiz-badge">✻</span>
+        </div>
+        <div class="wiz-head" id="wizHead"></div>
+        <div class="wiz-stage" id="wizStage"></div>
+        <div id="wizMsg"></div>
+        <div class="wiz-nav">
+          <button class="btn btn-accent btn-block" id="wizNext">Continúa</button>
+          <button class="wiz-skip" id="wizSkip">Omite este paso</button>
+        </div>
+      </div>`;
+    $("wizBack").onclick=wizBack;
+    $("wizNext").onclick=wizNext;
+    $("wizSkip").onclick=()=>{ wizMsgClear(); gotoStep(wizIdx+1); };
+    renderStep();
+  }
+
+  function renderStep(){
+    const key=wizSteps[wizIdx], def=STEP_DEFS[key];
+    if(wizMode==="claim" && key==="platforms"){
+      $("wizHead").innerHTML=`<h2>🎉 ¡Felicidades por tu llavero!</h2><p>Arma tu página en ${wizSteps.length} pasos. Tu enlace es <b>${esc(code)}</b> y no cambia.</p>`;
+    } else {
+      $("wizHead").innerHTML=`<h2>${esc(def.t)}</h2><p>${esc(def.s)}</p>`;
+    }
+    const stage=$("wizStage");
+    stage.innerHTML=STEP_HTML[key]();
+    stage.classList.remove("wiz-anim"); void stage.offsetWidth; stage.classList.add("wiz-anim");
+    STEP_WIRE[key]();
+    $("wizFill").style.width=((wizIdx+1)/wizSteps.length*100)+"%";
+    $("wizBack").hidden = wizIdx===0;
+    $("wizSkip").style.display = def.skip ? "block" : "none";
+    const last = wizIdx===wizSteps.length-1;
+    $("wizNext").textContent = last ? (wizMode==="claim"?"Crear mi página":"Guardar cambios") : "Continúa";
+  }
+  function gotoStep(i){ if(i<0||i>=wizSteps.length) return; wizIdx=i; renderStep(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){} }
+  function wizBack(){ wizMsgClear(); gotoStep(wizIdx-1); }
+  function wizNext(){
+    wizMsgClear();
+    const key=wizSteps[wizIdx], last=wizIdx===wizSteps.length-1;
+    if(key==="profile" && !(editing.display_name||"").trim()){ wizMsg("Escribe tu nombre visible para continuar."); return; }
+    if(last) return wizMode==="claim" ? doClaim() : doSave();
+    gotoStep(wizIdx+1);
+  }
 
   // ----- Reclamar (llavero nuevo) -----
-  function renderClaim(page){
-    editing=normalize(page); applyTheme(editing.theme);
-    app().innerHTML=`
-      <div class="card">
-        <div class="center" style="margin-bottom:10px">
-          <div style="font-size:2rem">🎉</div>
-          <h2>¡Felicidades por tu llavero!</h2>
-          <p class="muted" style="font-size:.9rem">Configura tu página en un minuto. Tu enlace es <b>${esc(code)}</b> y no cambia.</p>
-        </div>
-        <div id="fMsg"></div>
-        ${fieldsHtml()}
-        <div class="group"><h3>🔒 Tu PIN para editar</h3>
-          <div class="sub">Guárdalo bien: lo necesitarás para cambiar tu página después.</div>
-          <div class="row">
-            <div class="field"><label>PIN (mín. 4 dígitos)</label><input id="e-pin" type="password" inputmode="numeric" autocomplete="new-password"></div>
-            <div class="field"><label>Repite el PIN</label><input id="e-pin2" type="password" inputmode="numeric" autocomplete="new-password"></div>
-          </div>
-        </div>
-        <button class="btn btn-accent btn-block" id="claimBtn">Crear mi página</button>
-      </div>`;
-    wireFields();
-    $("claimBtn").onclick=doClaim;
-  }
+  function renderClaim(page){ editing=normalize(page); applyTheme(editing.theme); launchWizard("claim"); }
   async function doClaim(){
-    const pin=$("e-pin").value.trim(), pin2=$("e-pin2").value.trim();
-    if(pin.length<4) return fmsg("El PIN debe tener al menos 4 dígitos.");
-    if(pin!==pin2) return fmsg("Los PIN no coinciden.");
+    const pin=($("e-pin")?$("e-pin").value:"").trim(), pin2=($("e-pin2")?$("e-pin2").value:"").trim();
+    if(pin.length<4) return wizMsg("El PIN debe tener al menos 4 dígitos.");
+    if(pin!==pin2) return wizMsg("Los PIN no coinciden.");
     const data=collectData();
-    $("claimBtn").disabled=true;
+    $("wizNext").disabled=true;
     const { error }=await sb.rpc("claim_page",{ p_code:code, p_pin:pin, p_data:data });
-    $("claimBtn").disabled=false;
-    if(error) return fmsg(esc(error.message));
-    pinForEdit=pin; toast("¡Página creada!"); showCode(code);
+    $("wizNext").disabled=false;
+    if(error) return wizMsg(esc(error.message));
+    pinForEdit=pin; toast("¡Página creada! 🎉"); showCode(code);
   }
 
   // ----- Cuerpo de perfil (compartido por vista pública y vista previa) -----
@@ -655,30 +758,14 @@
   }
 
   // ----- Editar -----
-  function renderEdit(p){
-    editing=normalize(p); applyTheme(editing.theme);
-    app().innerHTML=`
-      <div class="card">
-        <h2>Editar mi página</h2>
-        <p class="muted" style="font-size:.85rem">Tu enlace: <b>${esc(code)}</b></p>
-        <div id="fMsg"></div>
-        ${fieldsHtml()}
-        <div class="row" style="margin-top:16px">
-          <button class="btn btn-accent" id="saveBtn">Guardar cambios</button>
-          <button class="btn btn-ghost" id="viewBtn">Ver mi página</button>
-        </div>
-      </div>`;
-    wireFields();
-    $("saveBtn").onclick=doSave;
-    $("viewBtn").onclick=()=>showCode(code);
-  }
+  function renderEdit(p){ editing=normalize(p); applyTheme(editing.theme); launchWizard("edit"); }
   async function doSave(){
     const data=collectData();
-    $("saveBtn").disabled=true;
+    $("wizNext").disabled=true;
     const { error }=await sb.rpc("edit_page",{ p_code:code, p_pin:pinForEdit, p_data:data });
-    $("saveBtn").disabled=false;
-    if(error) return fmsg(esc(error.message));
-    fmsg("✅ Guardado.",true); toast("Cambios guardados");
+    $("wizNext").disabled=false;
+    if(error) return wizMsg(esc(error.message));
+    toast("Cambios guardados ✅"); showCode(code);
   }
 
   window.addEventListener("hashchange", router);
