@@ -80,23 +80,41 @@
     .net-more option { color:#0f172a; background:#ffffff; }  /* legible en modo oscuro */
 
     /* Público */
-    .pub { display:flex; flex-direction:column; align-items:center; gap:8px; }
-    .avatar { width:112px; height:112px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 8px 30px rgba(0,0,0,.4); background:var(--card); }
-    .pub h1 { margin-top:16px; font-size:1.5rem; }
-    .company { color:var(--accent); font-weight:600; font-size:.95rem; }
-    .bio { color:var(--text-dim); text-align:center; max-width:92%; margin:6px 0; }
-    .info { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; color:var(--text-dim); font-size:.85rem; margin-bottom:12px; }
+    .pub { display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .avatar { width:104px; height:104px; border-radius:50%; object-fit:cover; border:3px solid rgba(255,255,255,.2); box-shadow:0 10px 30px rgba(0,0,0,.35); background:var(--card); }
+    .pub h1 { margin-top:18px; font-size:1.55rem; font-weight:800; letter-spacing:-.02em; }
+    .company { color:var(--text-dim); font-weight:500; font-size:.92rem; text-align:center; max-width:90%; }
+    .bio { color:var(--text-dim); text-align:center; max-width:92%; margin:6px 0; font-size:.92rem; }
+    .info { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; color:var(--text-dim); font-size:.84rem; margin-top:4px; }
     .info a { color:var(--text-dim); text-decoration:none; } .info a:hover { color:var(--accent); }
-    .links { width:100%; display:flex; flex-direction:column; gap:14px; margin-top:8px; }
-    .link { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:16px 20px; background:var(--card); color:var(--text); text-decoration:none; border-radius:var(--radius); font-weight:600; border:1px solid var(--border); transition:transform .15s,background .2s,box-shadow .2s; }
-    .link:hover { background:var(--card-hover); transform:translateY(-2px); box-shadow:0 10px 25px rgba(0,0,0,.25); }
-    .link .ico { font-size:1.2rem; }
-    .socials { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:22px 0 4px; }
-    .socials a { width:46px; height:46px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--card); color:var(--text); text-decoration:none; border:1px solid var(--border); transition:transform .15s,background .2s,color .2s; }
-    .socials a:hover { background:var(--accent); color:#0b1220; transform:translateY(-2px); }
-    .socials a svg { width:22px; height:22px; fill:currentColor; }
+    /* Fila de redes (iconos finos, estilo minimalista) */
+    .socials { display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin:18px 0 2px; }
+    .socials a { width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:var(--text); opacity:.85; text-decoration:none; transition:transform .15s,color .2s,opacity .2s; }
+    .socials a:hover { color:var(--accent); opacity:1; transform:translateY(-2px); }
+    .socials a svg { width:25px; height:25px; fill:currentColor; }
+    /* Botones de enlaces (tarjetas con icono a la izquierda) */
+    .links { width:100%; display:flex; flex-direction:column; gap:12px; margin-top:18px; }
+    .link { display:flex; align-items:center; gap:14px; width:100%; padding:14px 16px; background:var(--card); color:var(--text); text-decoration:none; border-radius:15px; font-weight:600; font-size:.98rem; border:1px solid var(--border); transition:transform .15s,background .2s,box-shadow .2s; }
+    .link:hover { background:var(--card-hover); transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,.22); }
+    .link .ico { width:40px; height:40px; flex:0 0 40px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; background:var(--field-bg); border-radius:11px; }
+    .link .lbl { flex:1; text-align:center; padding-right:40px; }
+    .link.featured { background:var(--accent); color:#0b1220; border-color:transparent; box-shadow:0 8px 24px rgba(0,0,0,.2); }
+    .link.featured .ico { background:rgba(0,0,0,.12); }
     footer { margin-top:28px; color:var(--text-dim); font-size:.75rem; text-align:center; }
     .edit-fab { position:fixed; right:16px; bottom:16px; z-index:40; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+
+    /* Vista previa en vivo (editor) */
+    .preview-panel { position:sticky; top:8px; z-index:5; margin-bottom:18px; }
+    .preview-label { font-size:.68rem; color:var(--text-dim); text-align:center; margin-bottom:7px; letter-spacing:.12em; text-transform:uppercase; }
+    .preview-card { border:1px solid var(--border); border-radius:20px; padding:20px 16px 24px; background:linear-gradient(160deg,var(--bg-1),var(--bg-2)); box-shadow:0 14px 34px rgba(0,0,0,.32); overflow:hidden; }
+    .preview-card .avatar { width:76px; height:76px; }
+    .preview-card .pub h1 { margin-top:12px; font-size:1.2rem; }
+    .preview-card .links { margin-top:14px; gap:9px; }
+    .preview-card .link { padding:11px 13px; font-size:.9rem; border-radius:13px; }
+    .preview-card .link .ico { width:32px; height:32px; flex-basis:32px; font-size:1.1rem; border-radius:9px; }
+    .preview-card .link .lbl { padding-right:32px; }
+    .preview-card .socials { margin:14px 0 2px; gap:18px; }
+    .preview-card .bio { font-size:.84rem; }
 
     .hero { text-align:center; padding:20px 0 10px; }
     .hero p { color:var(--text-dim); max-width:430px; margin:10px auto 20px; }
@@ -436,6 +454,8 @@
 
   function fieldsHtml(){
     return `
+      <div class="preview-panel"><div class="preview-label">Vista previa en vivo</div>
+        <div class="preview-card"><div class="pub" id="livePreview"></div></div></div>
       <div class="field"><label>Foto de perfil</label>
         <div class="avatar-edit">
           <img id="e-avatar-prev" class="avatar-sm" src="${esc(editing.avatar_url)}" alt="" onerror="this.style.visibility='hidden'">
@@ -470,13 +490,19 @@
         <div id="links-list"></div><button class="btn-mini" id="addLink">+ Añadir botón</button></div>`;
   }
 
+  function refreshPreview(){ const el=$("livePreview"); if(el) el.innerHTML=profileBody(editing,{preview:true}); }
+
   function wireFields(){
     renderPalettes(); renderQuick(); renderSocials(); renderLinks();
-    $("addLink").onclick=()=>{ editing.links.push({icon:"🔗",label:"Nuevo enlace",url:"https://"}); renderLinks(); };
+    const bind=(id,key)=>{ const el=$(id); if(el) el.oninput=()=>{ editing[key]=el.value; refreshPreview(); }; };
+    bind("e-name","display_name"); bind("e-company","company"); bind("e-bio","bio");
+    bind("e-phone","phone"); bind("e-email","email_public"); bind("e-location","location"); bind("e-locurl","location_url");
+    $("addLink").onclick=()=>{ editing.links.push({icon:"🔗",label:"Nuevo enlace",url:"https://"}); renderLinks(); refreshPreview(); };
     $("e-avatar-btn").onclick=()=>$("e-avatar-file").click();
     $("e-avatar-file").onchange=e=>uploadAvatar(e.target.files[0]);
-    $("e-avatar").oninput=()=>{ const v=$("e-avatar").value.trim(); const p=$("e-avatar-prev"); p.src=v; p.style.visibility=v?"visible":"hidden"; editing.avatar_url=v; };
+    $("e-avatar").oninput=()=>{ const v=$("e-avatar").value.trim(); const p=$("e-avatar-prev"); p.src=v; p.style.visibility=v?"visible":"hidden"; editing.avatar_url=v; refreshPreview(); };
     ["bg1","bg2","accent"].forEach(k=>{ $("e-"+k).oninput=()=>{ editing.theme={ bg1:$("e-bg1").value, bg2:$("e-bg2").value, accent:$("e-accent").value }; applyTheme(editing.theme); markPalette(); }; });
+    refreshPreview();
   }
 
   function renderPalettes(){
@@ -495,25 +521,25 @@
 
   function renderQuick(){
     const c=$("quickadd"); c.innerHTML="";
-    QUICK.forEach(t=>{ const b=document.createElement("button"); b.className="chip"; b.innerHTML=`<span class="ci">${NET[t].svg}</span> ${NET[t].name}`; b.onclick=()=>{ editing.socials.push({type:t,url:""}); renderSocials(); }; c.appendChild(b); });
+    QUICK.forEach(t=>{ const b=document.createElement("button"); b.className="chip"; b.innerHTML=`<span class="ci">${NET[t].svg}</span> ${NET[t].name}`; b.onclick=()=>{ editing.socials.push({type:t,url:""}); renderSocials(); refreshPreview(); }; c.appendChild(b); });
     const sel=document.createElement("select"); sel.className="net-more";
     sel.innerHTML=`<option value="">+ Otra red…</option>`+Object.keys(NET).filter(k=>!QUICK.includes(k)).map(k=>`<option value="${k}">${NET[k].name}</option>`).join("");
-    sel.onchange=()=>{ if(sel.value){ editing.socials.push({type:sel.value,url:""}); sel.value=""; renderSocials(); } };
+    sel.onchange=()=>{ if(sel.value){ editing.socials.push({type:sel.value,url:""}); sel.value=""; renderSocials(); refreshPreview(); } };
     c.appendChild(sel);
   }
   function renderSocials(){
     const c=$("socials-list"); c.innerHTML="";
     editing.socials.forEach((s,idx)=>{ const row=document.createElement("div"); row.className="item";
       const ico=document.createElement("span"); ico.className="soc-ico"; ico.innerHTML=`<span class="svgico">${svgOf(s.type)}</span>`;
-      const inp=document.createElement("input"); inp.value=s.url||""; inp.placeholder=(NET[s.type]&&NET[s.type].ph)||"Enlace"; inp.oninput=()=>s.url=inp.value;
-      const del=document.createElement("button"); del.className="btn-del"; del.textContent="✕"; del.onclick=()=>{ editing.socials.splice(idx,1); renderSocials(); };
+      const inp=document.createElement("input"); inp.value=s.url||""; inp.placeholder=(NET[s.type]&&NET[s.type].ph)||"Enlace"; inp.oninput=()=>{ s.url=inp.value; refreshPreview(); };
+      const del=document.createElement("button"); del.className="btn-del"; del.textContent="✕"; del.onclick=()=>{ editing.socials.splice(idx,1); renderSocials(); refreshPreview(); };
       row.appendChild(ico); row.appendChild(inp); row.appendChild(del); c.appendChild(row); });
   }
   function renderLinks(){
     const c=$("links-list"); c.innerHTML="";
     editing.links.forEach((item,idx)=>{ const row=document.createElement("div"); row.className="item";
-      [["icon","Icono","w-icon"],["label","Texto",""],["url","URL",""]].forEach(([k,ph,cls])=>{ const inp=document.createElement("input"); inp.value=item[k]||""; inp.placeholder=ph; if(cls) inp.className=cls; inp.oninput=()=>item[k]=inp.value; row.appendChild(inp); });
-      const del=document.createElement("button"); del.className="btn-del"; del.textContent="✕"; del.onclick=()=>{ editing.links.splice(idx,1); renderLinks(); };
+      [["icon","Icono","w-icon"],["label","Texto",""],["url","URL",""]].forEach(([k,ph,cls])=>{ const inp=document.createElement("input"); inp.value=item[k]||""; inp.placeholder=ph; if(cls) inp.className=cls; inp.oninput=()=>{ item[k]=inp.value; refreshPreview(); }; row.appendChild(inp); });
+      const del=document.createElement("button"); del.className="btn-del"; del.textContent="✕"; del.onclick=()=>{ editing.links.splice(idx,1); renderLinks(); refreshPreview(); };
       row.appendChild(del); c.appendChild(row); });
   }
 
@@ -575,24 +601,32 @@
     pinForEdit=pin; toast("¡Página creada!"); showCode(code);
   }
 
-  // ----- Ver (pública) -----
-  function renderView(p){
-    applyTheme(p.theme); document.title=p.display_name||p.code;
+  // ----- Cuerpo de perfil (compartido por vista pública y vista previa) -----
+  function profileBody(p, opts){
+    opts=opts||{};
     const info=[];
     if(p.phone) info.push(`<span>📞 <a href="tel:${esc((p.phone||'').replace(/\s/g,''))}">${esc(p.phone)}</a></span>`);
     if(p.location) info.push(p.location_url?`<span>📍 <a href="${esc(safeUrl(p.location_url))}" target="_blank" rel="noopener">${esc(p.location)}</a></span>`:`<span>📍 ${esc(p.location)}</span>`);
     if(p.email_public) info.push(`<span>✉️ <a href="mailto:${esc(p.email_public)}">${esc(p.email_public)}</a></span>`);
-    const links=(p.links||[]).map(l=>`<a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener"><span class="ico">${esc(l.icon)}</span> ${esc(l.label)}</a>`).join("");
-    const socials=(p.socials||[]).map(s=>{ const n=NET[s.type]; const icon=n?n.svg:esc(s.icon||"🔗"); return `<a href="${esc(safeUrl(socialUrl(s)))}" target="_blank" rel="noopener" title="${esc(n?n.name:'')}" aria-label="${esc(n?n.name:'')}">${icon}</a>`; }).join("");
+    const socials=(p.socials||[]).filter(s=>(s.url||"").trim()).map(s=>{ const n=NET[s.type]; const icon=n?n.svg:esc(s.icon||"🔗"); return `<a href="${esc(safeUrl(socialUrl(s)))}" target="_blank" rel="noopener" title="${esc(n?n.name:'')}" aria-label="${esc(n?n.name:'')}">${icon}</a>`; }).join("");
+    const links=(p.links||[]).filter(l=>(l.label||l.url||"").trim()).map((l,i)=>`<a class="link${i===0?' featured':''}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener"><span class="ico">${esc(l.icon||"🔗")}</span><span class="lbl">${esc(l.label||"Enlace")}</span></a>`).join("");
+    const name=p.display_name||(opts.preview?"Tu nombre":p.code);
+    return `
+      ${p.avatar_url?`<img class="avatar" src="${esc(safeUrl(p.avatar_url))}" alt="Foto" onerror="this.style.display='none'">`:`<div class="avatar"></div>`}
+      <h1>${esc(name)}</h1>
+      ${p.company?`<div class="company">${esc(p.company)}</div>`:""}
+      ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:""}
+      ${info.length?`<div class="info">${info.join("")}</div>`:""}
+      ${socials?`<div class="socials">${socials}</div>`:""}
+      ${links?`<nav class="links">${links}</nav>`:""}`;
+  }
+
+  // ----- Ver (pública) -----
+  function renderView(p){
+    applyTheme(p.theme); document.title=p.display_name||p.code;
     app().innerHTML=`
       <div class="pub">
-        ${p.avatar_url?`<img class="avatar" src="${esc(safeUrl(p.avatar_url))}" alt="Foto" onerror="this.style.display='none'">`:`<div class="avatar"></div>`}
-        <h1>${esc(p.display_name||p.code)}</h1>
-        ${p.company?`<div class="company">${esc(p.company)}</div>`:""}
-        ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:""}
-        ${info.length?`<div class="info">${info.join("")}</div>`:""}
-        ${links?`<nav class="links">${links}</nav>`:""}
-        ${socials?`<div class="socials">${socials}</div>`:""}
+        ${profileBody(p)}
         <footer>Hecho con ${esc(SITE)}${CREDIT?` · ${esc(CREDIT)}`:""}</footer>
       </div>
       <button class="btn btn-ghost edit-fab" id="editFab">✏️ Editar</button>`;
