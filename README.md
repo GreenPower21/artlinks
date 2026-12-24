@@ -21,6 +21,8 @@ _Un diseño de Carlos Arturo Valdez C._
 | `config.js` | URL y clave pública de Supabase + nombre del sitio. **Es pública, no hay secreto.** |
 | `supabase-nfc.sql` | Base de datos del modelo NFC con PIN (córrelo primero). |
 | `supabase-admin.sql` | Panel admin: login, ver registrados, etiquetas, resetear PIN, desactivar, sesión única. Córrelo después. |
+| `supabase-security.sql` | Límites de datos y bloqueo de PIN. Córrelo después del panel. |
+| `supabase-fix-criticos.sql` | PIN, 2FA del administrador y permisos de fotos. **Córrelo al final.** |
 | `supabase-setup.sql` | Esquema viejo con cuentas por correo (ya no se usa). |
 | `email-confirmacion.html` | Plantilla de correo amable (solo si algún día activas cuentas por correo). |
 

@@ -104,12 +104,6 @@ grant execute on function public.claim_page(text,text,jsonb) to anon, authentica
 grant execute on function public.edit_page(text,text,jsonb) to anon, authenticated;
 grant execute on function public.check_pin(text,text) to anon, authenticated;
 
--- Permitir subir foto sin cuenta (al bucket avatars)
-drop policy if exists "avatars_insert" on storage.objects;
-create policy "avatars_insert" on storage.objects
-  for insert to anon, authenticated with check (bucket_id = 'avatars');
-drop policy if exists "avatars_update" on storage.objects;
-create policy "avatars_update" on storage.objects
-  for update to anon, authenticated using (bucket_id = 'avatars');
+-- Los permisos de fotos los define supabase-fix-criticos.sql (córrelo al final).
 
 -- Listo.

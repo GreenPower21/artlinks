@@ -81,8 +81,7 @@ values ('avatars', 'avatars', true, 5242880)
 on conflict (id) do update set public = true, file_size_limit = 5242880;
 
 drop policy if exists "avatars_read" on storage.objects;
-create policy "avatars_read" on storage.objects
-  for select using (bucket_id = 'avatars');
+-- (sin política de lectura: permitiría listar las carpetas de clientes)
 
 drop policy if exists "avatars_insert" on storage.objects;
 create policy "avatars_insert" on storage.objects

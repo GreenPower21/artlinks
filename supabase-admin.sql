@@ -20,8 +20,9 @@ alter table public.admins enable row level security;
 revoke all on public.admins from anon, authenticated;  -- nadie lee la lista de admins desde el cliente
 
 create or replace function public.is_admin() returns boolean
-language sql security definer set search_path = public as $$
-  select exists (select 1 from public.admins where id = auth.uid());
+language sql stable security definer set search_path = public as $$
+  select coalesce(auth.jwt()->>'aal', '') = 'aal2'
+     and exists (select 1 from public.admins where id = auth.uid());
 $$;
 grant execute on function public.is_admin() to authenticated;
 
@@ -44,8 +45,8 @@ returns table (code text, label text, display_name text, company text, claimed b
 language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'No autorizado'; end if;
-  return query select code, label, display_name, company, claimed, active, created_at, updated_at
-               from public.pages order by created_at desc;
+  return query select p.code, p.label, p.display_name, p.company, p.claimed, p.active, p.created_at, p.updated_at
+               from public.pages p order by p.created_at desc;
 end; $$;
 grant execute on function public.admin_list_pages() to authenticated;
 
@@ -84,6 +85,32 @@ begin
   return 'ok';
 end; $$;
 grant execute on function public.admin_set_active(text,boolean) to authenticated;
+
+-- Admin: reiniciar un llavero (borra datos + PIN, queda LIBRE para re-entregar; el código no cambia)
+create or replace function public.admin_reset_page(p_code text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'No autorizado'; end if;
+  update public.pages set
+    display_name=null, company=null, bio=null, avatar_url=null, phone=null, email_public=null,
+    location=null, location_url=null, theme=null, links='[]'::jsonb, socials='[]'::jsonb,
+    pin_hash=null, claimed=false, active=true, label=null, pin_fails=0, pin_locked_until=null, updated_at=now()
+  where code = p_code;
+  if not found then raise exception 'No existe esa página'; end if;
+  return 'ok';
+end; $$;
+grant execute on function public.admin_reset_page(text) to authenticated;
+
+-- Admin: eliminar un llavero por completo (no se puede deshacer)
+create or replace function public.admin_delete_page(p_code text)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'No autorizado'; end if;
+  delete from public.pages where code = p_code;
+  if not found then raise exception 'No existe esa página'; end if;
+  return 'ok';
+end; $$;
+grant execute on function public.admin_delete_page(text) to authenticated;
 
 -- Sesión única: el panel solo se usa en un lugar a la vez
 alter table public.admins add column if not exists session_token text;

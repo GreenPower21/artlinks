@@ -33,7 +33,7 @@ create or replace function public._pin_check(p_code text, p_pin text) returns bo
 language plpgsql security definer set search_path = public, extensions as $$
 declare r public.pages;
 begin
-  select * into r from public.pages where code = p_code;
+  select * into r from public.pages where code = p_code for update;
   if not found then return false; end if;
   if r.pin_locked_until is not null and r.pin_locked_until > now() then
     raise exception 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
@@ -89,7 +89,8 @@ returns text
 language plpgsql security definer set search_path = public, extensions as $fn$
 begin
   if not exists (select 1 from public.pages where code = p_code) then raise exception 'La página no existe'; end if;
-  if not public._pin_check(p_code, p_pin) then raise exception 'PIN incorrecto'; end if;
+  -- Devolver un valor (no lanzar error): un error desharía el contador de intentos
+  if not coalesce(public._pin_check(p_code, p_pin), false) then return 'bad_pin'; end if;
   perform public._validate_page_data(p_data);
   update public.pages set
      display_name=p_data->>'display_name', company=p_data->>'company', bio=p_data->>'bio',
