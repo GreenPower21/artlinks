@@ -446,6 +446,7 @@
         <div class="muted" style="font-size:.76rem;margin:2px 0 8px">código: <b>${esc(p.code)}</b> · ${estado}</div>
         <div class="row" style="gap:6px">
           <button class="btn-mini" onclick="admOpen('${esc(p.code)}')">Ver</button>
+          <button class="btn-mini" onclick="copyText('${esc(fullUrl(p.code))}')">Copiar enlace</button>
           <button class="btn-mini" onclick="admLabel('${esc(p.code)}')">Etiqueta</button>
           <button class="btn-mini" onclick="admPin('${esc(p.code)}')">Reset PIN</button>
           <button class="btn-mini" onclick="admActive('${esc(p.code)}',${p.active?"true":"false"})">${p.active?"Desactivar":"Activar"}</button>
