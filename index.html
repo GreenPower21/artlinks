@@ -528,9 +528,10 @@
     if(!file.type.startsWith("image/")) return toast("El archivo debe ser una imagen.");
     if(file.size>5*1024*1024) return toast("La imagen supera los 5 MB.");
     $("e-avatar-status").textContent="Subiendo…";
-    const ext=(file.name.split(".").pop()||"png").toLowerCase().replace(/[^a-z0-9]/g,"")||"png";
+    const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[file.type];
+  if(!ext){ $("e-avatar-status").textContent="Usa JPG, PNG, WebP o GIF."; return; }
     const path=`${code}/avatar_${Date.now()}.${ext}`;
-    const { error }=await sb.storage.from("avatars").upload(path,file,{upsert:true,cacheControl:"3600"});
+    const { error }=await sb.storage.from("avatars").upload(path,file,{upsert:false,cacheControl:"3600"});
     if(error){ $("e-avatar-status").textContent="Error al subir."; return toast("Error: "+error.message); }
     const { data }=sb.storage.from("avatars").getPublicUrl(path); const url=data.publicUrl;
     $("e-avatar").value=url; editing.avatar_url=url; const p=$("e-avatar-prev"); p.src=url; p.style.visibility="visible";
@@ -767,9 +768,10 @@
   async function doSave(){
     const data=collectData();
     $("wizNext").disabled=true;
-    const { error }=await sb.rpc("edit_page",{ p_code:code, p_pin:pinForEdit, p_data:data });
+    const { data:res, error }=await sb.rpc("edit_page",{ p_code:code, p_pin:pinForEdit, p_data:data });
     $("wizNext").disabled=false;
     if(error) return wizMsg(esc(error.message));
+    if(res!=="ok") return wizMsg("PIN incorrecto. Recarga la página y vuelve a entrar.");
     toast("Cambios guardados ✅"); showCode(code);
   }
 
