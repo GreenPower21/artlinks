@@ -23,7 +23,7 @@
     .brand span { color:var(--accent); }
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:12px; border:none; cursor:pointer; font-weight:600; font-size:.9rem; text-decoration:none; transition:transform .15s,background .2s,filter .2s; }
     .btn:hover { transform:translateY(-1px); }
-    .btn-accent { background:var(--accent); color:#0b1220; }
+    .btn-accent { background:var(--accent); color:var(--on-accent); }
     .btn-accent:hover { filter:brightness(1.08); }
     .btn-ghost { background:var(--card); color:var(--text); border:1px solid var(--border); }
     .btn-block { width:100%; }
@@ -56,10 +56,12 @@
     .avatar-sm { width:84px; height:84px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); background:var(--card); flex:0 0 84px; }
 
     /* Paletas */
-    .palettes { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:10px; }
-    .pal { width:46px; height:46px; border-radius:12px; cursor:pointer; border:2px solid transparent; position:relative; overflow:hidden; }
-    .pal.sel { border-color:var(--accent); }
-    .pal .dot { position:absolute; right:5px; bottom:5px; width:12px; height:12px; border-radius:50%; border:1.5px solid rgba(255,255,255,.7); }
+    .palettes { display:grid; grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:10px; margin-bottom:8px; }
+    :root[data-mode=light] .msg-err, :root[data-mode=light] .btn-del { color:#b91c1c; }
+    :root[data-mode=light] .msg-ok { color:#166534; }
+    .pal { height:48px; padding:0; border-radius:12px; cursor:pointer; border:2px solid rgba(128,128,128,.35); position:relative; overflow:hidden; }
+    .pal.sel { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent); }
+    .pal .dot { position:absolute; right:5px; bottom:5px; width:12px; height:12px; border-radius:50%; border:1.5px solid rgba(128,128,128,.6); }
     .pal-name { font-size:.72rem; color:var(--text-dim); }
     details.adv { margin-top:6px; }
     details.adv summary { font-size:.78rem; color:var(--text-dim); cursor:pointer; }
@@ -98,7 +100,7 @@
     .link:hover { background:var(--card-hover); transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,.22); }
     .link .ico { width:40px; height:40px; flex:0 0 40px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; background:var(--field-bg); border-radius:11px; }
     .link .lbl { flex:1; text-align:center; padding-right:40px; }
-    .link.featured { background:var(--accent); color:#0b1220; border-color:transparent; box-shadow:0 8px 24px rgba(0,0,0,.2); }
+    .link.featured { background:var(--accent); color:var(--on-accent); border-color:transparent; box-shadow:0 8px 24px rgba(0,0,0,.2); }
     .link.featured .ico { background:rgba(0,0,0,.12); }
     footer { margin-top:28px; color:var(--text-dim); font-size:.75rem; text-align:center; }
     .edit-fab { position:fixed; right:16px; bottom:16px; z-index:40; box-shadow:0 8px 24px rgba(0,0,0,.4); }
@@ -145,10 +147,10 @@
     .hero { text-align:center; padding:20px 0 10px; }
     .hero p { color:var(--text-dim); max-width:430px; margin:10px auto 20px; }
     .loading { text-align:center; padding:60px 0; color:var(--text-dim); }
-    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0b1220; border:1px solid var(--accent); color:#f8fafc; padding:12px 18px; border-radius:10px; font-size:.85rem; z-index:200; display:none; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--solid); border:1px solid var(--accent); color:var(--text); padding:12px 18px; border-radius:10px; font-size:.85rem; z-index:200; display:none; }
     .toast.show { display:block; }
     .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:150; padding:20px; }
-    .modal .box { background:#0b1220; border:1px solid var(--border); border-radius:16px; padding:22px; width:100%; max-width:340px; }
+    .modal .box { background:var(--solid); border:1px solid var(--border); border-radius:16px; padding:22px; width:100%; max-width:340px; }
     .pininput { width:100%; text-align:center; letter-spacing:.3em; font-size:1.3rem; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--field-bg); color:var(--text); }
     /* Teléfonos */
     .item input { min-width:0; }
@@ -195,7 +197,7 @@
     .welcome { max-width:420px; margin:0 auto; padding:18vh 20px 40px; text-align:center; }
   .welcome .wave { font-size:3.4rem; } .welcome h1 { margin:12px 0 8px; } .welcome p { color:var(--muted); margin-bottom:28px; }
   .song { display:flex; flex-direction:column; align-items:center; gap:10px; margin:26px auto 0; width:max-content; color:var(--text); text-decoration:none; font-weight:600; }
-  .disc { width:96px; height:96px; border-radius:50%; display:grid; place-items:center; font-size:1.1rem; color:#000;
+  .disc { width:96px; height:96px; border-radius:50%; display:grid; place-items:center; font-size:1.1rem; color:var(--on-accent);
     background:radial-gradient(circle, var(--accent) 0 19%, transparent 20%), repeating-radial-gradient(circle, #111 0 3px, #2c2c2c 3px 5px);
     box-shadow:0 8px 24px rgba(0,0,0,.4); animation:spin 4s linear infinite; position:relative; }
   .disc::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent, rgba(255,255,255,.22), transparent 25%, transparent 50%, rgba(255,255,255,.22), transparent 75%); }
@@ -216,20 +218,30 @@
   const CREDIT = window.SITE_CREDIT || "";
 
   const PALETTES = [
-    { name:"Nocturno", bg1:"#0f172a", bg2:"#1e293b", accent:"#38bdf8", text:"#f8fafc" },
-    { name:"Océano",   bg1:"#082f49", bg2:"#0c4a6e", accent:"#22d3ee", text:"#ecfeff" },
-    { name:"Oro",      bg1:"#000000", bg2:"#1a1206", accent:"#d4af37", text:"#f7f0dc" },
-    { name:"Rosa",     bg1:"#1c0f1a", bg2:"#3b1533", accent:"#fb6fb5", text:"#fdf2f8" },
-    { name:"Fucsia",   bg1:"#1f0a1b", bg2:"#4a0e3e", accent:"#ff2d95", text:"#ffe9f4" },
-    { name:"Púrpura",  bg1:"#1e1033", bg2:"#2e1065", accent:"#a78bfa", text:"#f5f3ff" },
-    { name:"Esmeralda",bg1:"#052e2b", bg2:"#0c3d34", accent:"#34d399", text:"#ecfdf5" },
-    { name:"Atardecer",bg1:"#2b1016", bg2:"#4a1d24", accent:"#fb7185", text:"#fff1f2" },
-    { name:"Día",      bg1:"#eef2f7", bg2:"#dde5ef", accent:"#2563eb", text:"#0f172a", mode:"light" },
-    { name:"Crema",    bg1:"#faf6ef", bg2:"#efe6d6", accent:"#c2410c", text:"#1c1917", mode:"light" },
-    { name:"Menta",    bg1:"#eefdf8", bg2:"#d4efe9", accent:"#0d9488", text:"#0f172a", mode:"light" },
-    { name:"Navidad",  bg1:"#0b3d2e", bg2:"#7a121b", accent:"#e8c05a", text:"#fff7e6" }
+    { name:"Blanco y carbón", bg1:"#f5f6f7", bg2:"#f5f6f7", accent:"#1f2937", text:"#15191e", surface:"#ffffff", muted:"#555e68", border:"#dde1e5", mode:"light" },
+    { name:"Obsidiana y plata", bg1:"#0b0d10", bg2:"#0b0d10", accent:"#dde3ea", text:"#f7f9fc", surface:"#171b20", muted:"#b9c1cb", border:"#353c46" },
+    { name:"Champagne y oro", bg1:"#171411", bg2:"#171411", accent:"#d6b36a", text:"#fff8e9", surface:"#26211b", muted:"#cbbeaa", border:"#594a32" },
+    { name:"Emerald", bg1:"#062f2b", bg2:"#062f2b", accent:"#39d6a5", text:"#f2fff9", surface:"#123f39", muted:"#b8d9cd", border:"#28665a" },
+    { name:"Atlantic", bg1:"#081c34", bg2:"#081c34", accent:"#5cb8ff", text:"#f4f8ff", surface:"#102d4d", muted:"#bed0e4", border:"#2b5278" },
+    { name:"Lavanda", bg1:"#f3eff9", bg2:"#f3eff9", accent:"#7755a6", text:"#282236", surface:"#ffffff", muted:"#625a70", border:"#dcd3e9", mode:"light" },
+    { name:"Rosa palo", bg1:"#fff4f2", bg2:"#fff4f2", accent:"#a95668", text:"#35262b", surface:"#ffffff", muted:"#705c62", border:"#ead7d9", mode:"light" },
+    { name:"Arena y terracota", bg1:"#f3ebdd", bg2:"#f3ebdd", accent:"#99502f", text:"#302720", surface:"#fff9f0", muted:"#69594d", border:"#dfcfb9", mode:"light" },
+    { name:"Ciruela y rosa", bg1:"#241420", bg2:"#241420", accent:"#e39ab7", text:"#fff5f8", surface:"#382032", muted:"#d8c0cc", border:"#68445b" },
+    { name:"Grafito y lima", bg1:"#111713", bg2:"#111713", accent:"#b8e34b", text:"#f5faf3", surface:"#1c2921", muted:"#c0d0c2", border:"#3a5140" },
+    { name:"Monocromo oscuro", bg1:"#09090b", bg2:"#09090b", accent:"#ffffff", text:"#f4f4f5", surface:"#18181b", muted:"#71717a", border:"#3f3f46" },
+    { name:"Obsidiana premium", bg1:"#0b0c10", bg2:"#0b0c10", accent:"#d4af37", text:"#ffffff", surface:"#1c1e24", muted:"#f3e5ab", border:"#48433a" },
+    { name:"Verde natural", bg1:"#041e15", bg2:"#041e15", accent:"#00c699", text:"#f0fdf4", surface:"#083326", muted:"#89ffcc", border:"#205b47" },
+    { name:"Azul tecnológico", bg1:"#0b132b", bg2:"#0b132b", accent:"#0084d8", text:"#ffffff", surface:"#1c2541", muted:"#80e0ef", border:"#344a70" },
+    { name:"Pastel nórdico", bg1:"#f4f6f0", bg2:"#f4f6f0", accent:"#86a3b8", text:"#212529", surface:"#e2e9e1", muted:"#52645c", border:"#cad7cb", mode:"light" },
+    { name:"Mate tierra", bg1:"#1c1917", bg2:"#1c1917", accent:"#d97706", text:"#fafaf9", surface:"#292524", muted:"#f59e0b", border:"#57534e" },
+    { name:"Cyberpunk neón", bg1:"#090613", bg2:"#090613", accent:"#ff007f", text:"#fafafa", surface:"#150e28", muted:"#00f5d4", border:"#48305b" },
+    { name:"Mate eucalipto", bg1:"#1e2322", bg2:"#1e2322", accent:"#8ba096", text:"#f1f5f3", surface:"#2a312f", muted:"#c8d0d0", border:"#46544f" },
+    { name:"Lujo crema", bg1:"#faf6f5", bg2:"#faf6f5", accent:"#c5a880", text:"#1c1917", surface:"#ffffff", muted:"#8c7883", border:"#e5ddd2", mode:"light" },
+    { name:"Atardecer cálido", bg1:"#1e1210", bg2:"#1e1210", accent:"#e07a5f", text:"#fdf0ed", surface:"#331e1b", muted:"#faa261", border:"#694039" },
+    { name:"Rosa moderno", bg1:"#fdf2f4", bg2:"#fdf2f4", accent:"#ec4899", text:"#2a1219", surface:"#fce4e8", muted:"#a33d6d", border:"#e9b9c5", mode:"light" },
+    { name:"Rojo clásico", bg1:"#1a080d", bg2:"#1a080d", accent:"#dc2626", text:"#fef3f2", surface:"#281417", muted:"#f87171", border:"#713039" }
   ];
-  const DEFAULT_THEME = { bg1:"#082f49", bg2:"#0c4a6e", accent:"#22d3ee", text:"#ecfeff" };
+  const DEFAULT_THEME = (({name,...t})=>t)(PALETTES[0]);
 
   const NET = {
     whatsapp:{name:"WhatsApp",base:"https://wa.me/",ph:"Tu número, ej: 521234567890",svg:'<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.885-9.885 9.885M20.52 3.449C18.24 1.245 15.24 0 12.045 0 5.463 0 .104 5.359.101 11.945c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.652a11.882 11.882 0 005.71 1.447h.006c6.585 0 11.946-5.359 11.949-11.945A11.82 11.82 0 0020.52 3.449"/></svg>'},
@@ -262,15 +274,20 @@
   function go(h){ location.hash=h; }
   const CODE_RE=/^[a-z0-9_-]{3,40}$/;
 
+  const lum=h=>{ const n=parseInt(String(h).slice(1),16)||0; return [16,8,0].map(b=>{ const c=((n>>b)&255)/255; return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4); }).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0); };
   function applyTheme(t){
-    t=t||DEFAULT_THEME; const r=document.documentElement.style; const light=t.mode==="light";
-    r.setProperty("--bg-1",t.bg1||"#0f172a"); r.setProperty("--bg-2",t.bg2||"#1e293b"); r.setProperty("--accent",t.accent||"#38bdf8");
+    t=t||DEFAULT_THEME; const root=document.documentElement, r=root.style; const light=t.mode==="light";
+    const accent=t.accent||"#38bdf8";
+    root.dataset.mode=light?"light":"dark";
+    r.setProperty("--bg-1",t.bg1||"#0f172a"); r.setProperty("--bg-2",t.bg2||"#1e293b"); r.setProperty("--accent",accent);
+    r.setProperty("--on-accent",lum(accent)>.19?"#0b1220":"#ffffff");
     r.setProperty("--text",t.text||(light?"#0f172a":"#f8fafc"));
-    r.setProperty("--text-dim",light?"#475569":"#94a3b8");
-    r.setProperty("--card",light?"rgba(0,0,0,0.04)":"rgba(255,255,255,0.06)");
-    r.setProperty("--card-hover",light?"rgba(0,0,0,0.08)":"rgba(255,255,255,0.14)");
-    r.setProperty("--border",light?"rgba(0,0,0,0.12)":"rgba(255,255,255,0.10)");
-    r.setProperty("--field-bg",light?"rgba(0,0,0,0.03)":"rgba(255,255,255,0.04)");
+    r.setProperty("--text-dim",t.muted||(light?"#475569":"#94a3b8"));
+    r.setProperty("--card",t.surface||(light?"rgba(0,0,0,0.04)":"rgba(255,255,255,0.06)"));
+    r.setProperty("--card-hover",t.surface?`color-mix(in srgb, ${t.surface} 90%, ${t.text})`:(light?"rgba(0,0,0,0.08)":"rgba(255,255,255,0.14)"));
+    r.setProperty("--border",t.border||(light?"rgba(0,0,0,0.12)":"rgba(255,255,255,0.10)"));
+    r.setProperty("--field-bg",t.surface||(light?"rgba(0,0,0,0.03)":"rgba(255,255,255,0.04)"));
+    r.setProperty("--solid",t.surface||(light?"#ffffff":"#0b1220"));
   }
 
   let code=null, editing=null, pinForEdit=null;
@@ -575,16 +592,16 @@
   function renderPalettes(){
     const c=$("palettes"); c.innerHTML="";
     PALETTES.forEach(p=>{
-      const d=document.createElement("div"); d.className="pal"; d.title=p.name;
+      const d=document.createElement("button"); d.type="button"; d.className="pal"; d.title=p.name; d.setAttribute("aria-label",p.name);
       d.style.background=`linear-gradient(145deg, ${p.bg1}, ${p.bg2})`;
       d.innerHTML=`<span class="dot" style="background:${p.accent}"></span>`;
-      d.onclick=()=>{ editing.theme={ bg1:p.bg1, bg2:p.bg2, accent:p.accent, text:p.text, mode:p.mode }; applyTheme(editing.theme);
+      d.onclick=()=>{ const {name,...elegido}=p; editing.theme=elegido; applyTheme(editing.theme);
         $("e-bg1").value=p.bg1; $("e-bg2").value=p.bg2; $("e-accent").value=p.accent; markPalette(); };
       c.appendChild(d);
     });
     markPalette();
   }
-  function markPalette(){ const t=editing.theme||{}; document.querySelectorAll("#palettes .pal").forEach((el,i)=>{ const p=PALETTES[i]; el.classList.toggle("sel", p.bg1===t.bg1&&p.accent===t.accent); }); }
+  function markPalette(){ const t=editing.theme||{}; document.querySelectorAll("#palettes .pal").forEach((el,i)=>{ const p=PALETTES[i]; el.classList.toggle("sel", p.bg1===t.bg1&&p.accent===t.accent); if(el.classList.contains("sel")) $("palName").textContent=p.name; }); if(!document.querySelector("#palettes .pal.sel")) $("palName").textContent="Colores personalizados"; }
 
   function renderQuick(){
     const c=$("quickadd"); c.innerHTML="";
@@ -654,7 +671,7 @@
     links:{ t:"Agrega tus enlaces", s:"Tus redes, tu contacto y los botones que quieras.", skip:true },
     song:{ t:"Tu canción", s:"Pega el enlace de Spotify o YouTube Music.", skip:true },
     profile:{ t:"Datos de tu perfil", s:"Esta información será visible en tu página.", skip:false },
-    design:{ t:"Dale color", s:"Elige una paleta y mírala en vivo.", skip:false },
+    design:{ t:"Elige tu color", s:"Toca el que más te guste y míralo en vivo.", skip:false },
     pin:{ t:"Tu PIN para editar", s:"De 4 a 12 dígitos. Guárdalo: lo necesitarás para cambiar tu página.", skip:false }
   };
 
@@ -700,15 +717,16 @@
       <div class="field"><label>Empresa, marca o cargo (etiqueta bajo tu nombre)</label><input id="e-company" value="${esc(editing.company)}"></div>
       <div class="field"><label>Bio (puedes usar varias líneas)</label><textarea id="e-bio" placeholder="Una o dos líneas sobre lo que haces">${esc(editing.bio)}</textarea></div>`,
     design: ()=>`
-      ${previewPanel}
       <div class="field"><label>Elige una paleta</label>
         <div class="palettes" id="palettes"></div>
+        <div class="pal-name" id="palName"></div>
         <details class="adv"><summary>Colores personalizados</summary>
           <div class="colorrow">
             <label>Fondo 1 <input type="color" id="e-bg1" value="${esc(editing.theme.bg1||'#0f172a')}"></label>
             <label>Fondo 2 <input type="color" id="e-bg2" value="${esc(editing.theme.bg2||'#1e293b')}"></label>
             <label>Acento <input type="color" id="e-accent" value="${esc(editing.theme.accent||'#38bdf8')}"></label>
-          </div></details></div>`,
+          </div></details></div>
+      ${previewPanel}`,
     pin: ()=>`
       <div class="group"><h3>🔒 Tu PIN</h3><div class="sub">Guárdalo bien: lo necesitarás para editar tu página después.</div>
         <div class="row">
@@ -722,7 +740,7 @@
     $("e-avatar-file").onchange=e=>uploadAvatar(e.target.files[0]);
     $("e-avatar").oninput=()=>{ const v=$("e-avatar").value.trim(); const p=$("e-avatar-prev"); if(p){ p.src=v; p.style.visibility=v?"visible":"hidden"; } editing.avatar_url=v; refreshPreview(); };
   }
-  function wireColors(){ ["bg1","bg2","accent"].forEach(k=>{ const el=$("e-"+k); if(el) el.oninput=()=>{ editing.theme={ bg1:$("e-bg1").value, bg2:$("e-bg2").value, accent:$("e-accent").value }; applyTheme(editing.theme); markPalette(); }; }); }
+  function wireColors(){ ["bg1","bg2","accent"].forEach(k=>{ const el=$("e-"+k); if(el) el.oninput=()=>{ const bg=$("e-bg1").value; editing.theme={ bg1:bg, bg2:$("e-bg2").value, accent:$("e-accent").value, ...(lum(bg)>.4?{mode:"light"}:{}) }; applyTheme(editing.theme); markPalette(); }; }); }
   const bindNow=(id,key)=>{ const el=$(id); if(el) el.oninput=()=>{ editing[key]=el.value; refreshPreview(); }; };
 
   const STEP_WIRE = {
@@ -762,7 +780,7 @@
 
   function launchWizard(mode){
     wizMode=mode; wizIdx=0;
-    wizSteps = mode==="claim" ? ["platforms","links","song","profile","design","pin"] : ["platforms","links","song","profile","design"];
+    wizSteps = mode==="claim" ? ["design","platforms","links","song","profile","pin"] : ["design","platforms","links","song","profile"];
     app().innerHTML=`
       <div class="wiz">
         <div class="wiz-top">
@@ -786,7 +804,7 @@
 
   function renderStep(){
     const key=wizSteps[wizIdx], def=STEP_DEFS[key];
-    if(wizMode==="claim" && key==="platforms"){
+    if(wizMode==="claim" && key==="design"){
       $("wizHead").innerHTML=`<h2>Personalízame</h2><p>Arma tu página en ${wizSteps.length} pasos. Tu enlace es <b>${esc(code)}</b> y no cambia.</p>`;
     } else {
       $("wizHead").innerHTML=`<h2>${esc(def.t)}</h2><p>${esc(def.s)}</p>`;
@@ -814,7 +832,7 @@
   }
 
   // ----- Reclamar (llavero nuevo) -----
-  function renderClaim(page){ editing=normalize(page); applyTheme(editing.theme); renderWelcome(); }
+  function renderClaim(page){ editing=normalize(page); editing.theme={...DEFAULT_THEME}; applyTheme(editing.theme); renderWelcome(); }
   function renderWelcome(){
     app().innerHTML=`<div class="welcome wiz-anim"><div class="wave">👋</div><h1>¡Bienvenido!</h1>
       <p>Tu llavero ya está listo. Vamos a personalizarlo.</p>
