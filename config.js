@@ -11,4 +11,4 @@ window.SITE_NAME = "ARTEO CREATES 3D";
 window.SITE_CREDIT = "Un diseño de CAVC";
 
 window.SITE_CONTACT = "cavc95@icloud.com";
-window.SITE_INSTAGRAM = "";
+window.SITE_INSTAGRAM = "carlosvaldez777";
