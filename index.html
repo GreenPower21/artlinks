@@ -211,9 +211,15 @@
   .scroll-hint span { display:block; width:9px; height:9px; margin-top:-4px; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg); animation:baja 1.6s ease-in-out infinite; }
   @keyframes baja { 50% { transform:translateY(4px) rotate(45deg); } }
   @media (prefers-reduced-motion:reduce) { .scroll-hint span { animation:none; } }
+  .info-tab { position:fixed; left:10px; bottom:12px; z-index:44; width:26px; height:26px; border-radius:50%; border:1px solid var(--text-dim); background:none; color:var(--text-dim); font:italic 600 .85rem Georgia,serif; cursor:pointer; opacity:.35; }
+  .info-tab:hover, .info-tab:focus-visible { opacity:1; }
+  .emo-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; max-height:46vh; overflow:auto; margin-top:10px; }
+  .emo-grid button { font-size:1.5rem; line-height:1; padding:7px 0; background:none; border:none; border-radius:10px; cursor:pointer; }
+  .emo-grid button:hover { background:var(--card-hover); }
 </style>
 </head>
 <body>
+  <button type="button" class="info-tab" id="infoBtn" aria-label="Información">i</button>
   <button type="button" class="scroll-hint" id="scrollHint" aria-label="Ir al botón de continuar"><span></span></button>
   <div id="top"></div>
   <div class="wrap"><div id="app"><div class="loading">Cargando…</div></div></div>
@@ -640,7 +646,8 @@
       const cur=!item.icon||item.icon==="🔗" ? "i:link" : item.icon;
       const propio=!cur.startsWith("i:");
       sel.value=propio?"emoji":cur; emo.value=propio?cur:"";
-      sel.onchange=()=>{ if(sel.value==="emoji"){ emo.focus(); return; } emo.value=""; item.icon=sel.value; refreshPreview(); };
+      emo.inputMode="none"; emo.onclick=()=>openEmojis(emo); emo.onblur=()=>{ emo.inputMode="none"; };
+      sel.onchange=()=>{ if(sel.value==="emoji"){ openEmojis(emo); return; } emo.value=""; item.icon=sel.value; refreshPreview(); };
       emo.oninput=()=>{ const v=emo.value.trim(); item.icon=v||"i:link"; sel.value=v?"emoji":"i:link"; refreshPreview(); };
       const del=document.createElement("button"); del.className="btn-del"; del.textContent="✕"; del.onclick=()=>{ editing.links.splice(idx,1); renderLinks(); refreshPreview(); };
       row(emo,field("label","Título (ej: Mi CV)",60),del);
@@ -713,7 +720,7 @@
         <div id="links-list"></div><button class="btn-mini" id="addLink">+ Añadir botón</button></div>
       <div class="group"><h3>↪️ Redirección automática</h3><div class="sub">Si pones un enlace, al escanear tu llavero se abrirá esa página en vez de la tuya. Déjalo vacío para mostrar tu página.</div>
         <div class="field"><input id="e-redirect" value="${esc(editing.redirect)}" placeholder="https://..." maxlength="400"></div>
-        <div class="sub">Para empezar de cero usa «Restablecer de fábrica»; tu PIN se conserva.</div>
+        <div class="sub">Para empezar de cero usa «Restablecer de fábrica» en la primera pantalla; tu PIN se conserva.</div>
         ${window.SITE_CONTACT?`<a class="btn-mini" href="${esc("mailto:"+window.SITE_CONTACT+"?subject="+encodeURIComponent("Restablecer mi llavero "+code))}">✉️ Escribir al administrador</a>`:""}</div>`,
     song: ()=>`
       <div class="field"><label>Enlace de tu canción</label><input id="e-song" value="${esc(editing.song)}" placeholder="https://open.spotify.com/..." maxlength="300"></div>
@@ -807,7 +814,7 @@
       </div>`;
     $("wizBack").onclick=wizBack;
     $("wizNext").onclick=wizNext;
-    $("wizReset").hidden = mode!=="edit"; $("wizReset").onclick=doReset;
+    $("wizReset").onclick=doReset;
     $("wizSkip").onclick=()=>{ wizMsgClear(); gotoStep(wizIdx+1); };
     renderStep();
   }
@@ -821,6 +828,31 @@
   addEventListener("hashchange",()=>$("scrollHint").classList.remove("show"));
   new MutationObserver(()=>requestAnimationFrame(paintHint)).observe(document.getElementById("app"),{childList:true,subtree:true});
   $("scrollHint").onclick=()=>{ const b=$("wizNext"); if(b) b.scrollIntoView({behavior:"smooth",block:"center"}); };
+
+  const EMOJIS="😀 😎 🥳 😍 🤓 🙌 👋 👍 💪 🫶 ❤️ 💖 🔥 ⭐ ✨ 🎉 🎁 🎂 🎵 🎶 🎸 🎧 🎤 🎬 📷 🎨 ✏️ 📚 🎓 💼 📄 📁 💻 📱 📞 ✉️ 🔗 🌐 📍 🗓️ ⏰ 🛒 🛍️ 💳 💰 🏠 🏢 🍔 🍕 🌮 ☕ 🍰 🍹 ⚽ 🏀 🏋️ 🚴 🧘 🎮 🚗 ✈️ 🏖️ 🌵 🌸 🌈 🌙 ☀️ 🐶 🐱 🦋 👗 👟 💅 💇 ✂️ 🔧 🩺 🦷 ⚖️ 📸 🏆 🚀 💡".split(" ");
+  function openEmojis(input){
+    const m=document.createElement("div"); m.className="modal";
+    m.innerHTML=`<div class="box" role="dialog" aria-label="Elige un emoji"><h3>Elige un emoji</h3><div class="emo-grid">${EMOJIS.map(e=>`<button type="button">${e}</button>`).join("")}</div>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn btn-ghost" data-k="teclado">Usar mi teclado</button><button type="button" class="btn btn-ghost" data-k="cerrar">Cerrar</button></div></div>`;
+    document.body.appendChild(m);
+    m.onclick=e=>{ const b=e.target.closest("button");
+      if(!b){ if(e.target===m) m.remove(); return; }
+      m.remove();
+      if(b.dataset.k==="teclado"){ input.inputMode="text"; input.value=""; input.focus(); }
+      else if(!b.dataset.k){ input.value=b.textContent; input.oninput(); } };
+  }
+  function openInfo(){
+    const mail=String(window.SITE_CONTACT||""), ig=String(window.SITE_INSTAGRAM||"").replace(/^@|\/+$/g,"").replace(/^.*instagram\.com\//i,"");
+    const m=document.createElement("div"); m.className="modal";
+    m.innerHTML=`<div class="box center" role="dialog" aria-label="Información"><h3>Información</h3><p class="muted">¿Quieres un llavero como este o tienes dudas? Escríbenos.</p>
+      ${mail?`<a class="btn btn-ghost btn-block" href="${esc("mailto:"+mail)}" target="_blank" rel="noopener">✉️ ${esc(mail)}</a>`:""}
+      ${ig?`<a class="btn btn-ghost btn-block" style="margin-top:8px" href="${esc("https://instagram.com/"+encodeURIComponent(ig))}" target="_blank" rel="noopener">📷 Instagram</a>`:""}
+      <button type="button" class="btn btn-accent btn-block" style="margin-top:12px">Cerrar</button></div>`;
+    document.body.appendChild(m);
+    m.onclick=e=>{ if(e.target===m||e.target.closest("button")) m.remove(); };
+  }
+  $("infoBtn").onclick=openInfo;
+  addEventListener("hashchange",()=>document.querySelectorAll(".modal").forEach(m=>m.remove()));
 
   function renderStep(){
     const key=wizSteps[wizIdx], def=STEP_DEFS[key];
@@ -842,6 +874,7 @@
     STEP_WIRE[key]();
     $("wizFill").style.width=((wizIdx+1)/wizSteps.length*100)+"%";
     $("wizBack").hidden = wizIdx===0;
+    $("wizReset").hidden = !(wizMode==="edit" && wizIdx===0); // solo al entrar a Editar
     $("wizSkip").style.display = def.skip ? "block" : "none";
     const last = wizIdx===wizSteps.length-1;
     $("wizNext").textContent = last ? (wizMode==="claim"?"Crear mi página":"Guardar cambios") : "Continúa";

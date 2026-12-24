@@ -129,9 +129,11 @@
     "Ese enlace no es de Spotify, Apple Music ni YouTube.": "That link is not from Spotify, Apple Music or YouTube.",
     "Restablecer de fábrica": "Factory reset", "Llavero restablecido": "Keychain reset",
     "¿Restablecer de fábrica?\n\nSe borrarán tus datos, enlaces, colores y fotos. No se puede deshacer. Tu PIN y el enlace del llavero siguen siendo los mismos.": "Factory reset?\n\nYour details, links, colors and photos will be erased. This cannot be undone. Your PIN and keychain link stay the same.",
-    "Para empezar de cero usa «Restablecer de fábrica»; tu PIN se conserva.": "To start over use “Factory reset”; your PIN stays the same.",
+    "Para empezar de cero usa «Restablecer de fábrica» en la primera pantalla; tu PIN se conserva.": "To start over use “Factory reset” on the first screen; your PIN stays the same.",
     "Datos borrados, pero la foto no se pudo eliminar": "Data erased, but the photo could not be deleted",
     "Ir al botón de continuar": "Go to the continue button",
+    "Elige un emoji": "Pick an emoji", "Usar mi teclado": "Use my keyboard", "Cerrar": "Close", "Información": "Information",
+    "¿Quieres un llavero como este o tienes dudas? Escríbenos.": "Want a keychain like this or have questions? Write to us.",
     "código:": "code:", "Etiqueta guardada": "Label saved", "PIN muy corto": "PIN too short", "Usa de 6 a 12 dígitos": "Use 6 to 12 digits",
     "PIN reseteado": "PIN reset", "Desactivado": "Disabled", "Activado": "Enabled", "Llavero eliminado": "Keychain deleted",
     "Llavero reiniciado · ya está libre": "Keychain reset · it is free again"
