@@ -206,9 +206,15 @@
   .disc::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent, rgba(255,255,255,.22), transparent 25%, transparent 50%, rgba(255,255,255,.22), transparent 75%); }
   @keyframes spin { to { transform:rotate(360deg); } }
   @media (prefers-reduced-motion:reduce) { .disc { animation:none; } }
+  .scroll-hint { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:45; width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:var(--solid,#fff); color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .3s; }
+  .scroll-hint.show { opacity:.7; visibility:visible; }
+  .scroll-hint span { display:block; width:9px; height:9px; margin-top:-4px; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg); animation:baja 1.6s ease-in-out infinite; }
+  @keyframes baja { 50% { transform:translateY(4px) rotate(45deg); } }
+  @media (prefers-reduced-motion:reduce) { .scroll-hint span { animation:none; } }
 </style>
 </head>
 <body>
+  <button type="button" class="scroll-hint" id="scrollHint" aria-label="Ir al botón de continuar"><span></span></button>
   <div id="top"></div>
   <div class="wrap"><div id="app"><div class="loading">Cargando…</div></div></div>
   <div class="toast" id="toast"></div>
@@ -805,6 +811,16 @@
     $("wizSkip").onclick=()=>{ wizMsgClear(); gotoStep(wizIdx+1); };
     renderStep();
   }
+
+  // Flechita: visible solo mientras el botón de continuar queda fuera de la pantalla
+  function paintHint(){
+    const h=$("scrollHint"), b=$("wizNext"); if(!h) return;
+    h.classList.toggle("show", !!b && b.getBoundingClientRect().top>innerHeight-24);
+  }
+  addEventListener("scroll",paintHint,{passive:true}); addEventListener("resize",paintHint);
+  addEventListener("hashchange",()=>$("scrollHint").classList.remove("show"));
+  new MutationObserver(()=>requestAnimationFrame(paintHint)).observe(document.getElementById("app"),{childList:true,subtree:true});
+  $("scrollHint").onclick=()=>{ const b=$("wizNext"); if(b) b.scrollIntoView({behavior:"smooth",block:"center"}); };
 
   function renderStep(){
     const key=wizSteps[wizIdx], def=STEP_DEFS[key];

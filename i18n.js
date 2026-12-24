@@ -131,6 +131,7 @@
     "¿Restablecer de fábrica?\n\nSe borrarán tus datos, enlaces, colores y fotos. No se puede deshacer. Tu PIN y el enlace del llavero siguen siendo los mismos.": "Factory reset?\n\nYour details, links, colors and photos will be erased. This cannot be undone. Your PIN and keychain link stay the same.",
     "Para empezar de cero usa «Restablecer de fábrica»; tu PIN se conserva.": "To start over use “Factory reset”; your PIN stays the same.",
     "Datos borrados, pero la foto no se pudo eliminar": "Data erased, but the photo could not be deleted",
+    "Ir al botón de continuar": "Go to the continue button",
     "código:": "code:", "Etiqueta guardada": "Label saved", "PIN muy corto": "PIN too short", "Usa de 6 a 12 dígitos": "Use 6 to 12 digits",
     "PIN reseteado": "PIN reset", "Desactivado": "Disabled", "Activado": "Enabled", "Llavero eliminado": "Keychain deleted",
     "Llavero reiniciado · ya está libre": "Keychain reset · it is free again"
