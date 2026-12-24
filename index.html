@@ -545,7 +545,7 @@
   function normalize(p){ p=p||{}; return {
     code:code, display_name:p.display_name||"", company:p.company||"", bio:p.bio||"", avatar_url:p.avatar_url||"",
     phone:p.phone||"", email_public:p.email_public||"", location:p.location||"", location_url:p.location_url||"",
-    theme:p.theme||{...DEFAULT_THEME}, redirect:(p.theme&&p.theme.redirect)||"", links:p.links||[], socials:(p.socials||[]).map(s=>s.type?s:{type:guessType(s),url:s.url||""}) }; }
+    theme:p.theme||{...DEFAULT_THEME}, redirect:(p.theme&&p.theme.redirect)||"", mapOff:!!(p.theme&&p.theme.mapOff), links:p.links||[], socials:(p.socials||[]).map(s=>s.type?s:{type:guessType(s),url:s.url||""}) }; }
   function guessType(s){ const u=(s.url||"").toLowerCase(); for(const k in NET) if(k!=="website"&&u.includes(k)) return k; if(u.includes("wa.me")) return "whatsapp"; return "website"; }
 
   function refreshPreview(){ const el=$("livePreview"); if(el) el.innerHTML=profileBody(editing,{preview:true}); }
@@ -622,7 +622,7 @@
     return { display_name:(editing.display_name||"").trim(), company:(editing.company||"").trim(), bio:(editing.bio||"").trim(),
       avatar_url:(editing.avatar_url||"").trim(), phone:(editing.phone||"").trim(), email_public:(editing.email_public||"").trim(),
       location:(editing.location||"").trim(), location_url:(editing.location_url||"").trim(),
-      theme:{...editing.theme, redirect:(editing.redirect||"").trim()}, links:editing.links, socials:editing.socials.filter(s=>(s.url||"").trim()) };
+      theme:{...editing.theme, redirect:(editing.redirect||"").trim(), mapOff:!!editing.mapOff}, links:editing.links, socials:editing.socials.filter(s=>(s.url||"").trim()) };
   }
 
   // ====== Asistente por pasos (reclamar / editar) ======
@@ -659,7 +659,7 @@
         </div>
         <div class="row">
           <div class="field"><label>Ubicación</label><input id="e-location" value="${esc(editing.location)}"></div>
-          <div class="field"><label>Enlace del mapa</label><input id="e-locurl" value="${esc(editing.location_url)}"></div>
+          <div class="field"><label>Enlace de Google Maps</label><input id="e-locurl" value="${esc(editing.location_url)}" placeholder="https://maps.app.goo.gl/..."><button type="button" class="btn-mini" id="e-mapoff" style="margin-top:6px"></button><div class="help" id="e-maphelp"></div></div>
         </div></div>
       <div class="group"><h3>Otros enlaces</h3><div class="sub">Botones grandes: ponles título, un emoji o icono y tu enlace.</div>
         <div id="links-list"></div><button class="btn-mini" id="addLink">+ Añadir botón</button></div>
@@ -704,6 +704,9 @@
     links: ()=>{ renderSocials(); renderLinks();
       const np=$("noPlat"); if(np) np.style.display = editing.socials.length ? "none" : "block";
       bindNow("e-phone","phone"); bindNow("e-email","email_public"); bindNow("e-location","location"); bindNow("e-locurl","location_url"); bindNow("e-redirect","redirect");
+      const paintMap=()=>{ $("e-mapoff").textContent=editing.mapOff?"Activar enlace del mapa":"Desactivar enlace del mapa";
+        $("e-maphelp").textContent=editing.mapOff?"Desactivado: tu ubicación se muestra sin abrir otra página.":"Activado: al tocar tu ubicación se abre el mapa."; };
+      $("e-mapoff").onclick=()=>{ editing.mapOff=!editing.mapOff; paintMap(); refreshPreview(); }; paintMap();
       $("addLink").onclick=()=>{ editing.links.push({icon:"i:link",label:"Nuevo enlace",desc:"",url:"https://"}); renderLinks(); refreshPreview(); };
     },
     profile: ()=>{ wireAvatar(); bindNow("e-name","display_name"); bindNow("e-company","company"); bindNow("e-bio","bio"); refreshPreview(); },
@@ -819,8 +822,9 @@
     const info=[];
     const t=v=>`<span class="t">${esc(v)}</span>`;
     if(p.phone) info.push(`<a href="tel:${esc((p.phone||'').replace(/\s/g,''))}">${line(TEL_D)}${t(p.phone)}</a>`);
-    if(p.location) info.push(p.location_url?`<a href="${esc(safeUrl(p.location_url))}" target="_blank" rel="noopener">${line(PIN_D)}${t(p.location)}</a>`:`<div>${line(PIN_D)}${t(p.location)}</div>`);
-    if(p.email_public) info.push(`<a href="mailto:${esc(p.email_public)}">${line(MAIL_D)}${t(p.email_public)}</a>`);
+    const mapOff=p.mapOff!==undefined?p.mapOff:!!(p.theme&&p.theme.mapOff);
+    if(p.location) info.push(p.location_url&&!mapOff?`<a href="${esc(safeUrl(p.location_url))}" target="_blank" rel="noopener">${line(PIN_D)}${t(p.location)}</a>`:`<div>${line(PIN_D)}${t(p.location)}</div>`);
+    if(p.email_public) info.push(`<a href="mailto:${esc(p.email_public)}" target="_blank" rel="noopener">${line(MAIL_D)}${t(p.email_public)}</a>`);
     const socials=(p.socials||[]).filter(s=>(s.url||"").trim()).map(s=>{ const n=NET[s.type]; const icon=n?n.svg:esc(s.icon||"🔗"); return `<a href="${esc(safeUrl(socialUrl(s)))}" target="_blank" rel="noopener" title="${esc(n?n.name:'')}" aria-label="${esc(n?n.name:'')}">${icon}</a>`; }).join("");
     const links=(p.links||[]).filter(l=>(l.label||l.url||"").trim()).map((l,i)=>`<a class="link${i===0?' featured':''}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener"><span class="ico">${linkIcon(l.icon)}</span><span class="lbl">${esc(l.label||"Enlace")}${l.desc?`<small>${esc(l.desc)}</small>`:""}</span><span class="go" aria-hidden="true">→</span></a>`).join("");
     const name=p.display_name||(opts.preview?"Tu nombre":p.code);

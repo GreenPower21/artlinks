@@ -78,6 +78,9 @@
     "De 6 a 12 dígitos. Guárdalo: lo necesitarás para cambiar tu página.": "6 to 12 digits. Keep it: you'll need it to change your page.",
     "Ej: Cliente 001 / María López": "E.g. Customer 001 / Jane Smith", "Instala": "Install", "(gratis, Android o iPhone).": "(free, Android or iPhone).",
     "Escribir": "Write", "Añadir un registro": "Add a record", "→ pega el enlace →": "→ paste the link →", "Acerca el llavero al teléfono hasta que diga OK.": "Hold the keychain to the phone until it says OK.",
+    "Enlace de Google Maps": "Google Maps link", "Activar enlace del mapa": "Turn on map link", "Desactivar enlace del mapa": "Turn off map link",
+    "Desactivado: tu ubicación se muestra sin abrir otra página.": "Off: your location is shown without opening another page.",
+    "Activado: al tocar tu ubicación se abre el mapa.": "On: tapping your location opens the map.",
     "código:": "code:", "Etiqueta guardada": "Label saved", "PIN muy corto": "PIN too short", "Usa de 6 a 12 dígitos": "Use 6 to 12 digits",
     "PIN reseteado": "PIN reset", "Desactivado": "Disabled", "Activado": "Enabled", "Llavero eliminado": "Keychain deleted",
     "Llavero reiniciado · ya está libre": "Keychain reset · it is free again"
