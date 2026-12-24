@@ -190,7 +190,7 @@
     .preview-card .socials a { width:44px; height:44px; }
     .lk { border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; }
     .lk .item:last-child { margin-bottom:0; }
-    .lk select { padding:9px 6px; border-radius:9px; border:1px solid var(--border); background:var(--field-bg); color:var(--text); max-width:130px; }
+    .lk select { flex:1; padding:9px 6px; border-radius:9px; border:1px solid var(--border); background:var(--field-bg); color:var(--text); }
     .lk select option { color:#0f172a; background:#fff; }
   </style>
 </head>
@@ -200,6 +200,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="config.js"></script>
+  <script src="i18n.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
   const SITE = window.SITE_NAME || "ARTLINKS";
@@ -587,11 +588,16 @@
       const row=(...els)=>{ const r=document.createElement("div"); r.className="item"; els.forEach(e=>r.appendChild(e)); box.appendChild(r); };
       const sel=document.createElement("select"); sel.setAttribute("aria-label","Icono");
       sel.innerHTML=Object.entries(ICONS).map(([k,v])=>`<option value="i:${k}">${v[0]}</option>`).join("");
+      sel.add(new Option("Mi emoji","emoji"));
+      const emo=document.createElement("input"); emo.className="w-icon"; emo.placeholder="😀"; emo.maxLength=8; emo.setAttribute("aria-label","Emoji");
       const cur=!item.icon||item.icon==="🔗" ? "i:link" : item.icon;
-      if(![...sel.options].some(o=>o.value===cur)) sel.add(new Option(cur,cur));
-      sel.value=cur; sel.onchange=()=>{ item.icon=sel.value; refreshPreview(); };
+      const propio=!cur.startsWith("i:");
+      sel.value=propio?"emoji":cur; emo.value=propio?cur:"";
+      sel.onchange=()=>{ if(sel.value==="emoji"){ emo.focus(); return; } emo.value=""; item.icon=sel.value; refreshPreview(); };
+      emo.oninput=()=>{ const v=emo.value.trim(); item.icon=v||"i:link"; sel.value=v?"emoji":"i:link"; refreshPreview(); };
       const del=document.createElement("button"); del.className="btn-del"; del.textContent="✕"; del.onclick=()=>{ editing.links.splice(idx,1); renderLinks(); refreshPreview(); };
-      row(sel,field("label","Título (ej: Mi CV)",60),del);
+      row(emo,field("label","Título (ej: Mi CV)",60),del);
+      row(sel);
       row(field("desc","Descripción corta (opcional)",90));
       row(field("url","https://...",400));
       c.appendChild(box); });
@@ -655,7 +661,7 @@
           <div class="field"><label>Ubicación</label><input id="e-location" value="${esc(editing.location)}"></div>
           <div class="field"><label>Enlace del mapa</label><input id="e-locurl" value="${esc(editing.location_url)}"></div>
         </div></div>
-      <div class="group"><h3>Otros enlaces</h3><div class="sub">Botones grandes: tu web, tu tienda, lo que quieras.</div>
+      <div class="group"><h3>Otros enlaces</h3><div class="sub">Botones grandes: ponles título, un emoji o icono y tu enlace.</div>
         <div id="links-list"></div><button class="btn-mini" id="addLink">+ Añadir botón</button></div>
       <div class="group"><h3>↪️ Redirección automática</h3><div class="sub">Si pones un enlace, al escanear tu llavero se abrirá esa página en vez de la tuya. Déjalo vacío para mostrar tu página.</div>
         <div class="field"><input id="e-redirect" value="${esc(editing.redirect)}" placeholder="https://..." maxlength="400"></div>
