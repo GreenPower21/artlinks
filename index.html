@@ -150,6 +150,15 @@
     .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:150; padding:20px; }
     .modal .box { background:#0b1220; border:1px solid var(--border); border-radius:16px; padding:22px; width:100%; max-width:340px; }
     .pininput { width:100%; text-align:center; letter-spacing:.3em; font-size:1.3rem; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--field-bg); color:var(--text); }
+    /* Teléfonos */
+    .item input { min-width:0; }
+    .wiz { overflow-x:clip; }
+    @media (max-width:600px) {
+      input:not([type=color]), textarea, select { font-size:16px !important; } /* evita el zoom de Safari al tocar un campo */
+      #links-list .item { flex-wrap:wrap; }
+      #links-list .item input:nth-child(3) { order:1; flex:1 0 100%; }
+      .preview-card { max-height:34vh; overflow-y:auto; }
+    }
   </style>
 </head>
 <body>
