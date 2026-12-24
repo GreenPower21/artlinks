@@ -8,4 +8,4 @@ window.SUPA_ANON = "sb_publishable_eHFAaued1gcydJ8GwZxYXw_KupzR3TS";
 
 // Nombre de tu sitio (se muestra en la cabecera).
 window.SITE_NAME = "ARTLINKS";
-window.SITE_CREDIT = "Un diseño de Carlos Arturo Valdez C.";
+window.SITE_CREDIT = "Un diseño de CAVC";

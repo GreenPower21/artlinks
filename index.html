@@ -449,6 +449,8 @@
           <button class="btn-mini" onclick="admLabel('${esc(p.code)}')">Etiqueta</button>
           <button class="btn-mini" onclick="admPin('${esc(p.code)}')">Reset PIN</button>
           <button class="btn-mini" onclick="admActive('${esc(p.code)}',${p.active?"true":"false"})">${p.active?"Desactivar":"Activar"}</button>
+          <button class="btn-mini" onclick="admReset('${esc(p.code)}')">Reiniciar</button>
+          <button class="btn-del" onclick="admDelete('${esc(p.code)}')">Eliminar</button>
         </div></div>`;
     }).join("");
   }
@@ -456,6 +458,8 @@
   window.admLabel=async c=>{ const v=prompt("Etiqueta para "+c+" (nº de cliente o nombre):"); if(v===null) return; const { error }=await sb.rpc("admin_set_label",{ p_code:c, p_label:v.trim() }); if(error) return toast("Error: "+error.message); toast("Etiqueta guardada"); loadList(); };
   window.admPin=async c=>{ const v=prompt("Nuevo PIN para "+c+" (mín. 4 dígitos):"); if(v===null) return; if((v||"").trim().length<4) return toast("PIN muy corto"); const { error }=await sb.rpc("admin_reset_pin",{ p_code:c, p_pin:v.trim() }); if(error) return toast("Error: "+error.message); toast("PIN reseteado"); };
   window.admActive=async(c,cur)=>{ const { error }=await sb.rpc("admin_set_active",{ p_code:c, p_active:!cur }); if(error) return toast("Error: "+error.message); toast(cur?"Desactivado":"Activado"); loadList(); };
+  window.admReset=async c=>{ if(!confirm("¿Reiniciar el llavero "+c+"?\n\nSe borrarán los datos del cliente y su PIN. El llavero quedará LIBRE (sin reclamar) para entregarlo de nuevo. El código no cambia.")) return; const { error }=await sb.rpc("admin_reset_page",{ p_code:c }); if(error) return toast("Error: "+error.message); toast("Llavero reiniciado · ya está libre"); loadList(); };
+  window.admDelete=async c=>{ if(!confirm("¿ELIMINAR por completo el llavero "+c+"?\n\nSe borra de la base de datos y NO se puede deshacer. Si solo quieres reutilizarlo, usa Reiniciar.")) return; const { error }=await sb.rpc("admin_delete_page",{ p_code:c }); if(error) return toast("Error: "+error.message); toast("Llavero eliminado"); loadList(); };
 
   async function showCode(c){
     code=c; app().innerHTML=`<div class="loading">Cargando…</div>`;
