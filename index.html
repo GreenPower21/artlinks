@@ -192,7 +192,16 @@
     .lk .item:last-child { margin-bottom:0; }
     .lk select { flex:1; padding:9px 6px; border-radius:9px; border:1px solid var(--border); background:var(--field-bg); color:var(--text); }
     .lk select option { color:#0f172a; background:#fff; }
-  </style>
+    .welcome { max-width:420px; margin:0 auto; padding:18vh 20px 40px; text-align:center; }
+  .welcome .wave { font-size:3.4rem; } .welcome h1 { margin:12px 0 8px; } .welcome p { color:var(--muted); margin-bottom:28px; }
+  .song { display:flex; flex-direction:column; align-items:center; gap:10px; margin:26px auto 0; width:max-content; color:var(--text); text-decoration:none; font-weight:600; }
+  .disc { width:96px; height:96px; border-radius:50%; display:grid; place-items:center; font-size:1.1rem; color:#000;
+    background:radial-gradient(circle, var(--accent) 0 19%, transparent 20%), repeating-radial-gradient(circle, #111 0 3px, #2c2c2c 3px 5px);
+    box-shadow:0 8px 24px rgba(0,0,0,.4); animation:spin 4s linear infinite; position:relative; }
+  .disc::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent, rgba(255,255,255,.22), transparent 25%, transparent 50%, rgba(255,255,255,.22), transparent 75%); }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .disc { animation:none; } }
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -527,6 +536,19 @@
       return u.href;
     } catch(e){ return ""; }
   }
+  // Solo enlaces https de Spotify o YouTube
+  function songUrl(value){
+    const v=String(value||"").trim(); if(!v||v.length>300) return "";
+    try { const u=new URL(/^https?:/i.test(v)?v:"https://"+v);
+      if(u.username||u.password||!/^(open\.spotify\.com|spotify\.link|music\.youtube\.com|(www\.|m\.)?youtube\.com|youtu\.be)$/.test(u.hostname)) return "";
+      u.protocol="https:"; return u.href;
+    } catch(e){ return ""; }
+  }
+  function songHtml(value){
+    const u=songUrl(value); if(!u) return "";
+    const h=new URL(u).hostname, app_=h.includes("spotify")?"Spotify":h==="music.youtube.com"?"YouTube Music":"YouTube";
+    return `<a class="song" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="disc" aria-hidden="true">♪</span><span class="song-txt">Escuchar en ${app_}</span></a>`;
+  }
   let redirTimer=null;
   window.addEventListener("hashchange",()=>clearTimeout(redirTimer));
   function renderRedirect(p){
@@ -545,7 +567,7 @@
   function normalize(p){ p=p||{}; return {
     code:code, display_name:p.display_name||"", company:p.company||"", bio:p.bio||"", avatar_url:p.avatar_url||"",
     phone:p.phone||"", email_public:p.email_public||"", location:p.location||"", location_url:p.location_url||"",
-    theme:p.theme||{...DEFAULT_THEME}, redirect:(p.theme&&p.theme.redirect)||"", mapOff:!!(p.theme&&p.theme.mapOff), links:p.links||[], socials:(p.socials||[]).map(s=>s.type?s:{type:guessType(s),url:s.url||""}) }; }
+    theme:p.theme||{...DEFAULT_THEME}, redirect:(p.theme&&p.theme.redirect)||"", mapOff:!!(p.theme&&p.theme.mapOff), song:(p.theme&&p.theme.song)||"", links:p.links||[], socials:(p.socials||[]).map(s=>s.type?s:{type:guessType(s),url:s.url||""}) }; }
   function guessType(s){ const u=(s.url||"").toLowerCase(); for(const k in NET) if(k!=="website"&&u.includes(k)) return k; if(u.includes("wa.me")) return "whatsapp"; return "website"; }
 
   function refreshPreview(){ const el=$("livePreview"); if(el) el.innerHTML=profileBody(editing,{preview:true}); }
@@ -622,7 +644,7 @@
     return { display_name:(editing.display_name||"").trim(), company:(editing.company||"").trim(), bio:(editing.bio||"").trim(),
       avatar_url:(editing.avatar_url||"").trim(), phone:(editing.phone||"").trim(), email_public:(editing.email_public||"").trim(),
       location:(editing.location||"").trim(), location_url:(editing.location_url||"").trim(),
-      theme:{...editing.theme, redirect:(editing.redirect||"").trim(), mapOff:!!editing.mapOff}, links:editing.links, socials:editing.socials.filter(s=>(s.url||"").trim()) };
+      theme:{...editing.theme, redirect:(editing.redirect||"").trim(), mapOff:!!editing.mapOff, song:(editing.song||"").trim()}, links:editing.links, socials:editing.socials.filter(s=>(s.url||"").trim()) };
   }
 
   // ====== Asistente por pasos (reclamar / editar) ======
@@ -630,6 +652,7 @@
   const STEP_DEFS = {
     platforms:{ t:"¿En qué plataformas estás?", s:"Elige las que uses. Puedes cambiarlas cuando quieras.", skip:true },
     links:{ t:"Agrega tus enlaces", s:"Tus redes, tu contacto y los botones que quieras.", skip:true },
+    song:{ t:"Tu canción", s:"Pega el enlace de Spotify o YouTube Music.", skip:true },
     profile:{ t:"Datos de tu perfil", s:"Esta información será visible en tu página.", skip:false },
     design:{ t:"Dale color", s:"Elige una paleta y mírala en vivo.", skip:false },
     pin:{ t:"Tu PIN para editar", s:"De 4 a 12 dígitos. Guárdalo: lo necesitarás para cambiar tu página.", skip:false }
@@ -667,6 +690,9 @@
         <div class="field"><input id="e-redirect" value="${esc(editing.redirect)}" placeholder="https://..." maxlength="400"></div>
         <div class="sub">Si activaste la redirección y quieres restablecer tu llavero, contacta al administrador.</div>
         ${window.SITE_CONTACT?`<a class="btn-mini" href="${esc("mailto:"+window.SITE_CONTACT+"?subject="+encodeURIComponent("Restablecer mi llavero "+code))}">✉️ Escribir al administrador</a>`:""}</div>`,
+    song: ()=>`
+      <div class="field"><label>Enlace de tu canción</label><input id="e-song" value="${esc(editing.song)}" placeholder="https://open.spotify.com/..." maxlength="300"></div>
+      <div id="songPreview"></div>`,
     profile: ()=>`
       ${previewPanel}
       ${avatarFieldHtml()}
@@ -709,6 +735,8 @@
       $("e-mapoff").onclick=()=>{ editing.mapOff=!editing.mapOff; paintMap(); refreshPreview(); }; paintMap();
       $("addLink").onclick=()=>{ editing.links.push({icon:"i:link",label:"Nuevo enlace",desc:"",url:"https://"}); renderLinks(); refreshPreview(); };
     },
+    song: ()=>{ const paint=()=>{ $("songPreview").innerHTML=songHtml(editing.song); };
+      $("e-song").oninput=()=>{ editing.song=$("e-song").value; wizMsgClear(); paint(); }; paint(); },
     profile: ()=>{ wireAvatar(); bindNow("e-name","display_name"); bindNow("e-company","company"); bindNow("e-bio","bio"); refreshPreview(); },
     design: ()=>{ renderPalettes(); wireColors(); refreshPreview(); },
     pin: ()=>{ if($("e-pin")) $("e-pin").focus(); }
@@ -734,7 +762,7 @@
 
   function launchWizard(mode){
     wizMode=mode; wizIdx=0;
-    wizSteps = mode==="claim" ? ["platforms","links","profile","design","pin"] : ["platforms","links","profile","design"];
+    wizSteps = mode==="claim" ? ["platforms","links","song","profile","design","pin"] : ["platforms","links","song","profile","design"];
     app().innerHTML=`
       <div class="wiz">
         <div class="wiz-top">
@@ -778,6 +806,7 @@
   function wizNext(){
     wizMsgClear();
     const key=wizSteps[wizIdx], last=wizIdx===wizSteps.length-1;
+    if(key==="song" && (editing.song||"").trim() && !songUrl(editing.song)){ wizMsg("Ese enlace no es de Spotify ni de YouTube."); return; }
     if(key==="profile" && !(editing.display_name||"").trim()){ wizMsg("Escribe tu nombre visible para continuar."); return; }
     if(key==="links" && (editing.redirect||"").trim() && !redirectUrl({redirect:editing.redirect})){ wizMsg("El enlace de redirección no es válido. Usa algo como https://tusitio.com"); return; }
     if(last) return wizMode==="claim" ? doClaim() : doSave();
@@ -785,7 +814,13 @@
   }
 
   // ----- Reclamar (llavero nuevo) -----
-  function renderClaim(page){ editing=normalize(page); applyTheme(editing.theme); launchWizard("claim"); }
+  function renderClaim(page){ editing=normalize(page); applyTheme(editing.theme); renderWelcome(); }
+  function renderWelcome(){
+    app().innerHTML=`<div class="welcome wiz-anim"><div class="wave">👋</div><h1>¡Bienvenido!</h1>
+      <p>Tu llavero ya está listo. Vamos a personalizarlo.</p>
+      <button class="btn btn-accent btn-block" id="startBtn">Empecemos</button></div>`;
+    $("startBtn").onclick=()=>launchWizard("claim");
+  }
   async function doClaim(){
     const pin=($("e-pin")?$("e-pin").value:"").trim(), pin2=($("e-pin2")?$("e-pin2").value:"").trim();
     if(pin.length<4) return wizMsg("El PIN debe tener al menos 4 dígitos.");
@@ -845,6 +880,7 @@
       <button class="share" id="shareBtn" aria-label="Compartir">${line('<path d="M12 15V3M8 7l4-4 4 4M5 12v9h14v-9"/>')}</button>
       <div class="pub full">
         ${profileBody(p)}
+        ${songHtml(p.theme&&p.theme.song)}
         <div class="pie"><span>A</span></div>
         <footer style="margin-top:8px">Powered by <b>${esc(SITE)}</b>${CREDIT?`<br>${esc(CREDIT)}`:""}</footer>
       </div>

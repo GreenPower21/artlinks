@@ -81,6 +81,10 @@
     "Enlace de Google Maps": "Google Maps link", "Activar enlace del mapa": "Turn on map link", "Desactivar enlace del mapa": "Turn off map link",
     "Desactivado: tu ubicación se muestra sin abrir otra página.": "Off: your location is shown without opening another page.",
     "Activado: al tocar tu ubicación se abre el mapa.": "On: tapping your location opens the map.",
+    "¡Bienvenido!": "Welcome!", "Tu llavero ya está listo. Vamos a personalizarlo.": "Your keychain is ready. Let's make it yours.", "Empecemos": "Let's start",
+    "Tu canción": "Your song", "Pega el enlace de Spotify o YouTube Music.": "Paste a Spotify or YouTube Music link.", "Enlace de tu canción": "Your song link",
+    "Escuchar en Spotify": "Listen on Spotify", "Escuchar en YouTube Music": "Listen on YouTube Music", "Escuchar en YouTube": "Listen on YouTube",
+    "Ese enlace no es de Spotify ni de YouTube.": "That link is not from Spotify or YouTube.",
     "código:": "code:", "Etiqueta guardada": "Label saved", "PIN muy corto": "PIN too short", "Usa de 6 a 12 dígitos": "Use 6 to 12 digits",
     "PIN reseteado": "PIN reset", "Desactivado": "Disabled", "Activado": "Enabled", "Llavero eliminado": "Keychain deleted",
     "Llavero reiniciado · ya está libre": "Keychain reset · it is free again"
