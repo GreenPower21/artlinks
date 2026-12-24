@@ -88,6 +88,7 @@
     [/^Este código no corresponde a un llavero (.+)\. Revisa que lo hayas escrito bien\.$/, "This code doesn't match a $1 keychain. Check that you typed it correctly."],
     [/^Arma tu página en (\d+) pasos\. Tu enlace es$/, "Build your page in $1 steps. Your link is"],
     [/^y no cambia\.$/, "and it never changes."],
+    [/^Un diseño de (.+)$/, "A design by $1"],
     [/^Error: (.*)$/, (m, x) => "Error: " + (EN[x] || x)],
     [/^Etiqueta para (\S+) \(nº de cliente o nombre\):$/, "Label for $1 (customer number or name):"],
     [/^Nuevo PIN para (\S+) \(.*\):$/, "New PIN for $1 (digits):"],
