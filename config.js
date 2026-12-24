@@ -7,5 +7,5 @@ window.SUPA_URL  = "https://alrchwtqammjncliutsh.supabase.co";
 window.SUPA_ANON = "sb_publishable_eHFAaued1gcydJ8GwZxYXw_KupzR3TS";
 
 // Nombre de tu sitio (se muestra en la cabecera).
-window.SITE_NAME = "ARTLINKS";
+window.SITE_NAME = "ARTEO CREATES 3D";
 window.SITE_CREDIT = "Un diseño de CAVC";

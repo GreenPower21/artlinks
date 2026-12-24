@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARTLINKS</title>
+  <title>ARTEO CREATES 3D</title>
   <meta name="description" content="Un toque y el mundo te conoce." />
   <style>
     :root {
@@ -217,7 +217,7 @@
   <script src="i18n.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-  const SITE = window.SITE_NAME || "ARTLINKS";
+  const SITE = window.SITE_NAME || "ARTEO CREATES 3D";
   const CREDIT = window.SITE_CREDIT || "";
 
   const PALETTES = [
@@ -560,13 +560,13 @@
   function songUrl(value){
     const v=String(value||"").trim(); if(!v||v.length>300) return "";
     try { const u=new URL(/^https?:/i.test(v)?v:"https://"+v);
-      if(u.username||u.password||!/^(open\.spotify\.com|spotify\.link|music\.youtube\.com|(www\.|m\.)?youtube\.com|youtu\.be)$/.test(u.hostname)) return "";
+      if(u.username||u.password||!/^(open\.spotify\.com|spotify\.link|music\.youtube\.com|music\.apple\.com|(www\.|m\.)?youtube\.com|youtu\.be)$/.test(u.hostname)) return "";
       u.protocol="https:"; return u.href;
     } catch(e){ return ""; }
   }
   function songHtml(value){
     const u=songUrl(value); if(!u) return "";
-    const h=new URL(u).hostname, app_=h.includes("spotify")?"Spotify":h==="music.youtube.com"?"YouTube Music":"YouTube";
+    const h=new URL(u).hostname, app_=h.includes("spotify")?"Spotify":h==="music.apple.com"?"Apple Music":h==="music.youtube.com"?"YouTube Music":"YouTube";
     return `<a class="song" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="disc" aria-hidden="true">♪</span><span class="song-txt">Escuchar en ${app_}</span></a>`;
   }
   let redirTimer=null;
@@ -671,7 +671,7 @@
   const STEP_DEFS = {
     platforms:{ t:"¿En qué plataformas estás?", s:"Elige las que uses. Puedes cambiarlas cuando quieras.", skip:true },
     links:{ t:"Agrega tus enlaces", s:"Tus redes, tu contacto y los botones que quieras.", skip:true },
-    song:{ t:"Tu canción", s:"Pega el enlace de Spotify o YouTube Music.", skip:true },
+    song:{ t:"Tu canción", s:"Pega el enlace de Spotify, Apple Music o YouTube Music.", skip:true },
     profile:{ t:"Datos de tu perfil", s:"Esta información será visible en tu página.", skip:false },
     design:{ t:"Elige tu color", s:"Toca el que más te guste y míralo en vivo.", skip:false },
     pin:{ t:"Tu PIN para editar", s:"De 4 a 12 dígitos. Guárdalo: lo necesitarás para cambiar tu página.", skip:false }
@@ -707,7 +707,7 @@
         <div id="links-list"></div><button class="btn-mini" id="addLink">+ Añadir botón</button></div>
       <div class="group"><h3>↪️ Redirección automática</h3><div class="sub">Si pones un enlace, al escanear tu llavero se abrirá esa página en vez de la tuya. Déjalo vacío para mostrar tu página.</div>
         <div class="field"><input id="e-redirect" value="${esc(editing.redirect)}" placeholder="https://..." maxlength="400"></div>
-        <div class="sub">Si activaste la redirección y quieres restablecer tu llavero, contacta al administrador.</div>
+        <div class="sub">Para empezar de cero usa «Restablecer de fábrica»; tu PIN se conserva.</div>
         ${window.SITE_CONTACT?`<a class="btn-mini" href="${esc("mailto:"+window.SITE_CONTACT+"?subject="+encodeURIComponent("Restablecer mi llavero "+code))}">✉️ Escribir al administrador</a>`:""}</div>`,
     song: ()=>`
       <div class="field"><label>Enlace de tu canción</label><input id="e-song" value="${esc(editing.song)}" placeholder="https://open.spotify.com/..." maxlength="300"></div>
@@ -796,21 +796,30 @@
         <div class="wiz-nav">
           <button class="btn btn-accent btn-block" id="wizNext">Continúa</button>
           <button class="wiz-skip" id="wizSkip">Omite este paso</button>
+          <button type="button" class="btn-del" id="wizReset" style="display:block;margin:22px auto 0" hidden>Restablecer de fábrica</button>
         </div>
       </div>`;
     $("wizBack").onclick=wizBack;
     $("wizNext").onclick=wizNext;
+    $("wizReset").hidden = mode!=="edit"; $("wizReset").onclick=doReset;
     $("wizSkip").onclick=()=>{ wizMsgClear(); gotoStep(wizIdx+1); };
     renderStep();
   }
 
   function renderStep(){
     const key=wizSteps[wizIdx], def=STEP_DEFS[key];
-    if(wizMode==="claim" && key==="design"){
-      $("wizHead").innerHTML=`<h2>Personalízame</h2><p>Arma tu página en ${wizSteps.length} pasos. Tu enlace es <b>${esc(code)}</b> y no cambia.</p>`;
-    } else {
-      $("wizHead").innerHTML=`<h2>${esc(def.t)}</h2><p>${esc(def.s)}</p>`;
-    }
+    const PASOS={
+      design:"Este es el primer paso. Por favor, selecciona un color.",
+      platforms:"Segundo paso. Por favor, elige tus redes.",
+      links:"Tercer paso. Por favor, agrega tus enlaces y tu contacto.",
+      song:"Cuarto paso. Por favor, pon tu canción favorita.",
+      profile:"Quinto paso. Por favor, escribe tu nombre y tu bio.",
+      pin:"Último paso. Por favor, crea tu PIN de 4 a 12 dígitos y guárdalo bien."
+    };
+    const titulo=wizMode==="claim" && key==="design" ? "Personalízame" : def.t;
+    const texto=wizMode==="claim" ? PASOS[key] : def.s;
+    const enlace=wizMode==="claim" && key==="design" ? `<p>Tu enlace es <b>${esc(code)}</b> y no cambia.</p>` : "";
+    $("wizHead").innerHTML=`<h2>${esc(titulo)}</h2><p>${esc(texto)}</p>${enlace}`;
     const stage=$("wizStage");
     stage.innerHTML=STEP_HTML[key]();
     stage.classList.remove("wiz-anim"); void stage.offsetWidth; stage.classList.add("wiz-anim");
@@ -826,7 +835,7 @@
   function wizNext(){
     wizMsgClear();
     const key=wizSteps[wizIdx], last=wizIdx===wizSteps.length-1;
-    if(key==="song" && (editing.song||"").trim() && !songUrl(editing.song)){ wizMsg("Ese enlace no es de Spotify ni de YouTube."); return; }
+    if(key==="song" && (editing.song||"").trim() && !songUrl(editing.song)){ wizMsg("Ese enlace no es de Spotify, Apple Music ni YouTube."); return; }
     if(key==="profile" && !(editing.display_name||"").trim()){ wizMsg("Escribe tu nombre visible para continuar."); return; }
     if(key==="links" && (editing.redirect||"").trim() && !redirectUrl({redirect:editing.redirect})){ wizMsg("El enlace de redirección no es válido. Usa algo como https://tusitio.com"); return; }
     if(last) return wizMode==="claim" ? doClaim() : doSave();
@@ -835,11 +844,11 @@
 
   // ----- Reclamar (llavero nuevo) -----
   function renderClaim(page){ editing=normalize(page); editing.theme={...DEFAULT_THEME}; applyTheme(editing.theme); renderWelcome(); }
-  function renderWelcome(){
+  function renderWelcome(mode){
     app().innerHTML=`<div class="welcome wiz-anim"><div class="wave">👋</div><h1>¡Bienvenido!</h1>
       <p>Tu llavero ya está listo. Vamos a personalizarlo.</p>
       <button class="btn btn-accent btn-block" id="startBtn">Empecemos</button></div>`;
-    $("startBtn").onclick=()=>launchWizard("claim");
+    $("startBtn").onclick=()=>launchWizard(mode||"claim");
   }
   async function doClaim(){
     const pin=($("e-pin")?$("e-pin").value:"").trim(), pin2=($("e-pin2")?$("e-pin2").value:"").trim();
@@ -932,6 +941,18 @@
 
   // ----- Editar -----
   function renderEdit(p){ editing=normalize(p); applyTheme(editing.theme); launchWizard("edit"); }
+  async function doReset(){
+    if(!confirm("¿Restablecer de fábrica?\n\nSe borrarán tus datos, enlaces, colores y fotos. No se puede deshacer. Tu PIN y el enlace del llavero siguen siendo los mismos.")) return;
+    $("wizReset").disabled=true;
+    const { data:res, error }=await sb.rpc("user_reset_page",{ p_code:code, p_pin:pinForEdit });
+    $("wizReset").disabled=false;
+    if(error) return wizMsg(esc(error.message));
+    if(!res||!res.ok) return wizMsg("PIN incorrecto. Recarga la página y vuelve a entrar.");
+    let fotos=true;
+    if(res.files&&res.files.length){ const r=await sb.storage.from("avatars").remove(res.files); fotos=!r.error&&(r.data||[]).length===res.files.length; }
+    editing=normalize({}); editing.theme={...DEFAULT_THEME}; applyTheme(editing.theme);
+    toast(fotos?"Llavero restablecido":"Datos borrados, pero la foto no se pudo eliminar"); renderWelcome("edit");
+  }
   async function doSave(){
     const data=collectData();
     $("wizNext").disabled=true;
