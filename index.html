@@ -672,7 +672,7 @@
   function renderStep(){
     const key=wizSteps[wizIdx], def=STEP_DEFS[key];
     if(wizMode==="claim" && key==="platforms"){
-      $("wizHead").innerHTML=`<h2>🎉 ¡Felicidades por tu llavero!</h2><p>Arma tu página en ${wizSteps.length} pasos. Tu enlace es <b>${esc(code)}</b> y no cambia.</p>`;
+      $("wizHead").innerHTML=`<h2>Personalízame</h2><p>Arma tu página en ${wizSteps.length} pasos. Tu enlace es <b>${esc(code)}</b> y no cambia.</p>`;
     } else {
       $("wizHead").innerHTML=`<h2>${esc(def.t)}</h2><p>${esc(def.s)}</p>`;
     }
